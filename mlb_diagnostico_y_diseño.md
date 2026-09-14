@@ -2333,3 +2333,82 @@ poco descanso, que no se probo aca).
 (piloto 1), `backtest_mlb_fatiga_bullpen.py` (piloto 2 + modelo
 completo). No hay cache nueva -- reusa `data/raw/mlb_boxscores/`. Quedan
 pendientes de las 3 lineas de la Ronda 13: clima y alineacion real.
+
+## Ronda 18 — Clima real: la señal mas fuerte del proyecto, pero no alcanza a ser significativa en el modelo completo
+
+Segunda de las 3 lineas pendientes de la Ronda 13. A diferencia de la
+fatiga de bullpen (Ronda 17), el clima resulto tener la correlacion mas
+fuerte y limpia de las 18 rondas -- aun asi, no califica.
+
+### Paso 1 — Fuente: ya estaba descargada, solo faltaba guardarla
+
+Confirmado con una llamada real al mismo endpoint de boxscore que ya usa
+`mlb_bullpen_data.py` (Ronda 11): el campo `info` trae clima y viento
+reales post-partido (`{"label": "Weather", "value": "85 degrees,
+Clear."}`, `{"label": "Wind", "value": "3 mph, Out To LF."}`) -- nunca se
+habia guardado porque esa ronda solo extraia pitcheo. `mlb_weather_data.py`
+vuelve a pedir el boxscore de cada uno de los ~9,700 gamePks ya
+cacheados (reusando el calendario de `mlb_bullpen_data`, sin volver a
+pedirlo) y guarda clima/viento/venue crudos en
+`data/raw/mlb_weather/{season}.jsonl`. 0 fallos en 9,712 partidos.
+
+### Paso 2 — Piloto: la correlacion mas fuerte y limpia de todo el proyecto
+
+`clima_piloto.py` cruza el clima por `gamePk` con los boxscores (que ya
+traen el marcador) y compara contra CARRERAS TOTALES reales del partido
+(n=9,712, de los cuales 7,998 outdoor y 1,714 indoor con domo o techo
+cerrado):
+
+- **Temperatura** (solo outdoor): r=+0.10, pendiente +0.041
+  carreras/grado F. Tercil frio (<=70F, prom=8.41) vs tercil calor
+  (>=79F, prom=9.38): diferencia +0.96 carreras,
+  **IC[+0.74,+1.19]** -- muy lejos de cero, la señal mas limpia de las 18
+  rondas.
+- **Viento**: saliendo del estadio (prom=9.12) vs entrando (prom=8.73):
+  diferencia +0.39 carreras, IC[+0.13,+0.66] -- tambien significativo.
+- **Indoor vs outdoor**: +0.25 carreras a favor de outdoor,
+  IC[+0.02,+0.48] -- significativo pero mas debil, y probablemente
+  confundido con que estadios domo especificos (ej. Tropicana Field) son
+  friendly al pitcheo por diseño, no solo por controlar el clima.
+
+### Paso 3 — Integrado al modelo completo: la señal se diluye, no alcanza significancia
+
+`backtest_mlb_clima.py` aplica un factor multiplicativo sobre
+`lh`/`la` (mismo tratamiento que ParkFactor en la Ronda 10) derivado de
+una regresion `total_runs ~ a + b_temp*temp + b_viento*viento_signed`
+sobre partidos outdoor (n=7,039): `total_runs = 5.614 + 0.044*temp +
+0.020*viento_signed`. Partidos indoor usan factor=1.0 (neutro).
+
+| Mercado | Baseline | + Clima real | vs baseline |
+|---|---|---|---|
+| Run line | 55.48% / 0.2553 | 55.54% / 0.2553 | acc +0.06pp [-0.17,+0.28] (nulo, esperado) |
+| Moneyline | 53.25% / 0.2593 | 53.26% / 0.2594 | acc +0.01pp (nulo, esperado) |
+| Totales | 50.72% / 0.2674 | 51.03% / 0.2666 | acc +0.31pp [-0.26,+0.87]; brier -0.0008 **[-0.0015,+0.0000]** |
+
+Run line y moneyline no se mueven, como es esperable (el factor
+multiplica `lh`/`la` por igual, no cambia quien gana). En totales, el
+Brier casi cruza a significativo -- el limite superior del intervalo de
+confianza toca exactamente cero, el resultado mas cerca de una mejora
+real de todo el proyecto -- pero formalmente no pasa el criterio (ni
+contra baseline ni contra mercado, `gana_ambas=False` en los tres).
+
+### Paso 4 — Decision: la correlacion es real, pero no alcanza a moverse con significancia al nivel de un partido
+
+El clima es la primera variable de las 18 rondas con una correlacion
+agregada limpia e inequivoca (n grande, IC lejos de cero en el piloto).
+Aun asi, al bajar a la escala de un partido individual la mejora se
+diluye por la varianza enorme del resultado de un juego de beisbol -- un
+ajuste de ~1 carrera en los casos mas extremos de calor/viento no alcanza
+a moverse con significancia estadistica en la muestra de totales
+disponible (n=8,374). Se documenta como el resultado mas prometedor del
+proyecto sin declarar victoria: no califica todavia. Posibles refinamientos
+para otra ronda si se quiere seguir esta linea (no se probaron aca):
+separar por estadio en vez de un coeficiente unico de liga, agregar
+humedad/presion, o restringir a los dias mas extremos en vez de un ajuste
+lineal continuo.
+
+**Nada en produccion.** Archivos nuevos: `mlb_weather_data.py`
+(descarga y cache de clima por gamePk), `clima_piloto.py` (piloto),
+`backtest_mlb_clima.py` (modelo completo). Cache de datos:
+`data/raw/mlb_weather/{2022..2025}.jsonl`. Queda pendiente la ultima
+linea de la Ronda 13: alineacion real.
