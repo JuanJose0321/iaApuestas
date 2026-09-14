@@ -2484,3 +2484,73 @@ alcanza el criterio bidireccional completo.
 **Archivos nuevos**: `mlb_pitcher_hand_data.py` (descarga y cache de
 mano de abridores), `backtest_mlb_alineacion.py` (modelo completo). Cache
 de datos: `data/raw/mlb_pitcher_hand.json`.
+
+## Ronda 20 — Escalar a lineup real bateador-por-bateador: no agrega nada sobre el proxy de equipo
+
+A pedido del usuario, escala la Ronda 19 (split de plataforma a nivel de
+EQUIPO, promedio de todo el roster) a la alineacion REAL -- los 9
+bateadores especificos que arrancaron cada partido, no el promedio del
+roster completo.
+
+### Paso 1 — Fuentes nuevas: lineup titular real + mano de cada bateador
+
+`mlb_lineup_data.py` re-pide el mismo boxscore que ya usan bullpen (Ronda
+11) y clima (Ronda 18) y extrae los 9 titulares de cada equipo via el
+campo `battingOrder` (valores "100".."900" exactos = titular que arranca;
+sufijos como "101" son sustitutos que entraron despues, se ignoran a
+proposito). 9,698 partidos con lineup completo, 0 fallos.
+`mlb_batter_hand_data.py` cachea la mano de bateo (`batSide`) de los
+1,022 bateadores unicos que aparecen en esos lineups, mismo patron que
+la mano de abridores de la Ronda 19 (cacheable para siempre).
+
+### Paso 2 — Diseño: score de plataforma del lineup especifico de hoy
+
+`backtest_mlb_lineup_completo.py` calcula, para cada equipo cada partido,
+`lineup_score = fraccion de los 9 titulares de HOY con matchup favorable
+contra la mano del abridor rival` (switch-hitter = siempre favorable;
+mano opuesta al abridor = favorable; misma mano = desfavorable). Piloto:
+se corre el modelo de la Ronda 19 (split de equipo) y se mide si el
+RESIDUAL (carreras reales menos las predichas por Ronda 19) correlaciona
+con `lineup_score` -- si el lineup especifico de hoy agrega señal mas
+alla del promedio de equipo, deberia verse ahi.
+
+### Paso 3 — Resultado: la correlacion es nula, y el modelo completo confirma que no hay diferencia
+
+Piloto (n=16,670 lado-partido): correlacion r=-0.0035 (nula). Contraste
+de terciles: diferencia +0.0136, **IC[-0.0978,+0.1234]** -- cruza cero
+ampliamente. El modelo completo (n=8,335/8,095) compara directamente
+`lineup` (Ronda 20) contra `split` (Ronda 19) en los tres mercados:
+
+| Mercado | lineup vs split (accuracy) | lineup vs split (Brier) |
+|---|---|---|
+| Run line | +0.02pp [-0.07,+0.12] | -0.0000 [-0.0000,+0.0000] |
+| Moneyline | +0.07pp [-0.04,+0.18] | -0.0000 [-0.0001,+0.0000] |
+| Totales | +0.11pp [-0.01,+0.25] | +0.0000 [-0.0000,+0.0000] |
+
+**Indistinguible de "sin cambio" en los tres mercados** -- los
+intervalos de confianza estan pegados a cero en ambas metricas. La
+mejora de calibracion de la Ronda 19 (Brier significativo vs baseline en
+los 3 mercados) se mantiene identica con el lineup real, ni mejora ni
+empeora.
+
+### Paso 4 — Decision: el promedio de equipo ya capturaba todo lo util, la escalada no hacia falta
+
+A diferencia de Statcast (Ronda 13->14, donde escalar SI cambiaba el
+resultado, aunque para peor), aca escalar a datos mas finos
+(bateador especifico en vez de promedio de equipo) simplemente no cambia
+nada. Lectura mas probable: los cambios de lineup dia a dia son
+marginales (se banca a un suplente o un bateador en slump, no se
+reconstruye la alineacion completa) y no mueven lo suficiente el score
+de plataforma del equipo como para separarse de lo que ya predice el
+promedio rolling de la Ronda 19 -- el roster de un equipo de MLB es lo
+bastante estable partido a partido como para que "quien esta en el
+lineup hoy" y "como rinde el equipo en general contra esta mano" sean,
+en la practica, casi la misma pregunta. **Nada en produccion** (la Ronda
+19 sigue siendo la mejora de calibracion de referencia si se retoma esta
+linea).
+
+**Archivos nuevos**: `mlb_lineup_data.py` (descarga de lineups
+titulares), `mlb_batter_hand_data.py` (mano de bateadores),
+`backtest_mlb_lineup_completo.py` (piloto + modelo completo). Cache de
+datos: `data/raw/mlb_lineups/{2022..2025}.jsonl`,
+`data/raw/mlb_batter_hand.json`.
