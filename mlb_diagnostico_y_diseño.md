@@ -2257,3 +2257,79 @@ que aporta señal real (xERA) sigue funcionando mejor sola que mezclada.
 **Nada en produccion.** Archivo nuevo: `backtest_mlb_combinado_total.py`
 (ablation de las 6 variantes sobre muestra unica + bootstrap vs baseline
 y vs mercado). No hay cache nueva -- reusa toda la data ya descargada.
+
+## Ronda 17 — Fatiga de bullpen de corto plazo: sin señal real
+
+De las 3 lineas pendientes identificadas en la Ronda 13 (clima,
+alineacion real, fatiga de bullpen de corto plazo), esta ronda prueba la
+fatiga -- la unica de las tres que no requiere ninguna fuente nueva (ya
+esta en `data/raw/mlb_boxscores/`, Ronda 11). Hipotesis: un bullpen que
+tiro muchas entradas en sus ultimos partidos deberia rendir peor hoy
+(brazos cansados), independientemente de su calidad de base.
+
+### Paso 1 — Piloto 1: señal casi nula contra el ERA del propio bullpen
+
+`bullpen_fatiga_piloto.py` mide, para cada partido con historial
+suficiente, cuanto se desvia el ERA REAL del bullpen de hoy respecto a su
+propio ERA rolling de calidad (residual = era_hoy - era_rolling_previo),
+y correlaciona ese residual con la carga reciente (outs de bullpen en el
+ultimo partido / ultimos 2 partidos) y con los dias de descanso.
+Resultado (n=18,956 partidos-equipo): correlaciones directas
+practicamente nulas (r=+0.011 a +0.016), sin diferencia significativa
+entre back-to-back y con descanso. Solo el contraste de terciles extremos
+de carga mostro una diferencia apenas significativa (+0.185 ERA,
+IC[+0.008, +0.360] -- el limite inferior casi toca cero).
+
+### Paso 2 — Piloto 2: contra el target real (carreras permitidas), la señal desaparece y se invierte
+
+Una señal marginal contra el ERA del propio partido de bullpen no es lo
+mismo que señal util para el modelo -- lo que de verdad importa es si
+predice CARRERAS PERMITIDAS reales del equipo completo (abridor+bullpen),
+el mismo target de `backtest_mlb.py`. `backtest_mlb_fatiga_bullpen.py`
+repite el chequeo contra ese target (n=17,266 lado-partido): correlacion
+r=-0.013 (nula, y en la direccion CONTRARIA a la hipotesis de fatiga). El
+contraste de terciles tambien se invierte: los equipos con carga reciente
+ALTA permitieron MENOS carreras de lo esperado que los de carga baja
+(residual -0.025 vs +0.054), diferencia no significativa
+(IC[-0.190,+0.035]). El hallazgo marginal del Paso 1 no sobrevive el
+cambio a un target mas relevante.
+
+### Paso 3 — Modelo completo integrado: no mueve nada
+
+Aun con la señal ya descartada en el Paso 2, se integro el ajuste
+(`defensa_fatiga = defensa_base + BETA*(carga - liga_avg_carga)/liga_avg`,
+BETA de la regresion del Paso 2) como capa aditiva sobre el baseline de
+equipo, para confirmar con el backtest completo (n=8,633/8,380):
+
+| Mercado | Baseline | + Fatiga bullpen | vs baseline |
+|---|---|---|---|
+| Run line | 55.48% / 0.2553 | 55.46% / 0.2552 | acc -0.02pp [-0.22,+0.17] (nulo) |
+| Moneyline | 53.27% / 0.2593 | 53.27% / 0.2591 | acc +0.00pp [-0.21,+0.21] (nulo) |
+| Totales | 50.69% / 0.2675 | 50.82% / 0.2673 | acc +0.13pp [-0.08,+0.35] (nulo) |
+
+Accuracy no se mueve de forma significativa en ningun mercado (los tres
+intervalos de confianza cruzan cero). El Brier "mejora" con significancia
+estadistica en moneyline y totales, pero la magnitud es insignificante
+(-0.0001 a -0.0002 puntos) -- ruido de escala minuscula, no una mejora
+real. Ninguna variante le gana al mercado (`gana_ambas=False` en los 3
+mercados, igual que siempre).
+
+### Paso 4 — Decision: la fatiga de bullpen de corto plazo no tiene jugo, al menos medida asi
+
+Se cierra esta linea. A diferencia de otras rondas (donde la señal
+directamente no existia desde el principio), aca hubo un hallazgo
+marginal en el Paso 1 que **no sobrevivio** el cambio a un target mas
+relevante (Paso 2) -- leccion metodologica util para el resto del
+proyecto: medir contra un proxy (ERA del propio bullpen) en vez del
+target real (carreras permitidas del equipo) puede mostrar señal
+espuria que desaparece al validar contra lo que de verdad importa.
+Posible razon de fondo: con 12 pitchers de bullpen disponibles y rotacion
+diaria, un plantel de MLB tiene suficiente profundidad para que 2-3 dias
+de uso pesado del bullpen no se traduzcan en fatiga medible a nivel de
+equipo (a diferencia de, por ejemplo, un abridor especifico lanzando con
+poco descanso, que no se probo aca).
+
+**Nada en produccion.** Archivos nuevos: `bullpen_fatiga_piloto.py`
+(piloto 1), `backtest_mlb_fatiga_bullpen.py` (piloto 2 + modelo
+completo). No hay cache nueva -- reusa `data/raw/mlb_boxscores/`. Quedan
+pendientes de las 3 lineas de la Ronda 13: clima y alineacion real.
