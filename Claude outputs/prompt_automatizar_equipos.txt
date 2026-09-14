@@ -1,0 +1,25 @@
+Quiero resolver de raíz el bug que encontraste en `generar_equipos_liga.py` (que la lista de equipos se arma con la unión histórica de todas las temporadas y nunca "saca" a los descendidos), y de paso investigar si podemos automatizar también las 9 competiciones que no tienen CSV propio en el repo.
+
+## CONTEXTO
+
+Ya identificaste el problema: para las 5 ligas domésticas que sí tienen datos reales en `data/raw/*_2627.csv` (actualizados solo todos los días vía `update-csv.yml`), la lista de equipos vigentes se puede derivar directamente de esos datos — no hace falta research manual nunca más para esas 5. Para las otras 9 (Championship, Liga MX, MLS, Brasileirão, Eredivisie, Primeira Liga, Liga Profesional Argentina, Champions League, Europa League) no hay ningún dato real automático en el repo hoy.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Arreglar de raíz las 5 ligas con CSV propio
+Modificá `generar_equipos_liga.py` (o la lógica que corresponda) para que, en vez de tomar la unión de todas las temporadas históricas, tome únicamente los equipos que aparecen en la temporada más reciente disponible en el CSV de cada liga (por ejemplo "2627"). Confirmá que al correrlo hoy genera exactamente la misma lista que ya quedó corregida a mano para esas 5 ligas — si no coincide exactamente, investigá por qué antes de seguir.
+
+### Paso 2 — Automatizar la regeneración
+Encadená esta regeneración para que corra automáticamente cada vez que `update-csv.yml` actualiza los CSV (como un paso adicional en ese mismo workflow, o un workflow separado que se dispare después), y que solo haga commit si realmente cambió algo la lista de equipos de esas 5 ligas — así no generamos commits vacíos todos los días.
+
+### Paso 3 — Investigar si se puede automatizar también las otras 9
+Buscá si existe alguna fuente de datos gratuita, estable y sin necesitar API key de pago, que cubra plantillas/equipos vigentes de Championship, Liga MX, MLS, Brasileirão, Eredivisie, Primeira Liga, Liga Profesional Argentina, Champions League y Europa League (por ejemplo football-data.org, TheSportsDB, openligadb, u otra que conozcas). Si encontrás una opción viable, decime cuál es, qué tan confiable te parece, y qué implicaría integrarla (sin implementarla todavía, solo investigación). Si no encontrás ninguna opción confiable y gratuita, decilo con claridad — en ese caso no automatices la corrección de esas 9, solo dejalo documentado.
+
+### Paso 4 — Tests
+Corré la suite completa y confirmá que sigue en verde. Agregá un test que confirme que la regeneración automática de las 5 ligas con CSV da el resultado esperado (por ejemplo, con un CSV de prueba armado a mano donde sabés qué equipos deberían quedar).
+
+### Paso 5 — Commit
+Esta vez sí quiero que antes de hacer commit del Paso 1 y 2 (el arreglo de raíz + automatización), me muestres el diff completo en la terminal y esperes mi confirmación explícita antes de pushearlo — es un cambio en cómo se generan los datos de producción, así que prefiero revisarlo primero. El Paso 3 (investigación) no necesita ningún commit, es solo para reportarme.
+
+## ENTREGABLE
+Un resumen corto en la terminal (8-10 líneas): si el arreglo de raíz para las 5 ligas funcionó y da el mismo resultado que la corrección manual, cómo quedó automatizada la regeneración, y el resultado de la investigación del Paso 3 (si hay o no una fuente viable para las otras 9). No hagas push del Paso 1/2 hasta que yo confirme el diff.

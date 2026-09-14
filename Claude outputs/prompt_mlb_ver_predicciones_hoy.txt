@@ -1,0 +1,15 @@
+Quiero ver, solo para observar (no para apostar), qué predijo el sistema de seguimiento en vivo para los partidos de MLB de hoy, y después ver cómo salió comparado con el resultado real.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Mostrar las predicciones de hoy
+Mostrame en la terminal, para cada partido de MLB de hoy que ya registró `mlb_live_tracking.py`: los dos equipos, la probabilidad que calculó el modelo para el run line, la cuota real de mercado que trajo SharpAPI, y qué lado favorece el modelo vs. qué lado favorece el mercado (recordá que ya sabemos que en promedio el mercado le gana al modelo, así que esto es solo para observar, no una recomendación).
+
+### Paso 2 — Confirmar que la reconciliación de mañana está lista
+Confirmá que, quando estos partidos terminen, `mlb_live_tracking.py` los va a reconciliar automáticamente con el resultado real sin que nadie tenga que hacer nada (ya lo armaste así, solo quiero la confirmación).
+
+### Paso 3 — No actives nada en producción ni generes ningún pick
+Esto sigue siendo pura observación del seguimiento que ya está corriendo. No conectes nada a la UI, no le muestres esto a nadie como recomendación.
+
+## ENTREGABLE
+La lista de partidos de hoy con lo que acabo de pedir en el Paso 1, y la confirmación del Paso 2.

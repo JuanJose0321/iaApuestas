@@ -1,0 +1,25 @@
+Quiero acelerar la confirmación con datos recientes de MLB, pero sin inventar ni estimar nada — solo buscando datos REALES que ya existen y todavía no encontramos.
+
+## CONTEXTO
+
+El seguimiento en vivo que armamos recién empezó a guardar partidos de hoy en adelante. Pero la temporada 2026 ya lleva meses jugándose (abril a ahora) — si hay alguna forma de conseguir los resultados y las cuotas de cierre reales de esos partidos ya jugados, tendríamos de golpe una cantidad grande de datos recientes para confirmar el blend, en vez de esperar semanas a que se acumulen partido por partido.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Revisar si SharpAPI tiene datos históricos, no solo en vivo
+Investigá la documentación de SharpAPI (y probá con la key real que ya tenemos) si existe algún endpoint de "historical odds" o resultados pasados que permita traer partidos ya jugados de la temporada 2026 (o incluso 2022-2025) con su cuota de cierre real, no solo partidos de hoy en adelante. Confirmá si esto está disponible en el plan gratis o si requeriría upgrade — si requiere pago, decime el costo antes de asumir que lo vamos a pagar.
+
+### Paso 2 — Buscar otras fuentes reales que no hayamos probado
+Además de SharpAPI, hacé una búsqueda amplia de otras fuentes gratuitas de cuotas históricas de MLB 2022 en adelante que no hayamos revisado todavía — por ejemplo datasets en Kaggle, otros mirrors en GitHub parecidos al que ya usamos para 2011-2021, o cualquier otra fuente real y verificable. No sirve una fuente que solo tenga resultados de partidos sin cuotas, ni cuotas sin resultados — necesitamos ambas cosas juntas por partido, como ya tenemos para 2011-2021.
+
+### Paso 3 — Si encontrás algo: correr el backtest de inmediato
+Si conseguís datos reales de 2022 en adelante (aunque sea de parte de la temporada, no hace falta que sea completa), corré el mismo blend 30/70 (peso ya fijo, no lo reajustes) sobre esos datos y medí accuracy y Brier contra el mercado real de esos partidos — exactamente lo mismo que íbamos a hacer con el seguimiento en vivo, pero de una sola vez en vez de partido por partido.
+
+### Paso 4 — Si no encontrás nada: decilo con claridad
+Si después de buscar en serio no hay ninguna fuente real y verificable de cuotas + resultados de 2022 en adelante, decilo explícitamente. En ese caso seguimos con el plan original: el seguimiento en vivo que ya está corriendo solo, y los chequeos que ya tenemos programados.
+
+### Paso 5 — No actives nada en producción
+Sea cual sea el resultado, esto sigue siendo validación, no activación. Nada se conecta a la UI todavía.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md`. Resumen corto en la terminal (6-8 líneas): si encontraste datos históricos reales adicionales (de dónde, cuántos partidos, qué rango de fechas), y si es así, si el blend 30/70 se sostiene contra ellos.

@@ -1,0 +1,21 @@
+Ya sabemos que en promedio ningún mercado de MLB (moneyline, run line, over/under) le gana al mercado real, ni en accuracy ni en Brier — eso ya lo medimos con probabilidad, no con EV. Pero quiero confirmar algo distinto antes de cerrar el tema: ¿existe un subgrupo de partidos donde el modelo esté muy seguro (probabilidad alta) y ahí sí le gane al mercado, aunque en promedio pierda? Es la misma lógica del umbral de probabilidad que usamos en tenis.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Barrido de umbrales de probabilidad, con la misma disciplina de siempre
+Para cada uno de los tres mercados (moneyline con abridor, run line, over/under), usando el dataset real 2021-2025 que ya verificaste, probá distintos umbrales de "solo quedarme con los partidos donde el modelo predice con probabilidad ≥ X" (por ejemplo ≥0.55, ≥0.60, ≥0.65, ≥0.70, etc.), y medí accuracy y Brier del modelo SOLO en ese subgrupo, contra el mercado real en ese mismo subgrupo.
+
+### Paso 2 — Evitar el error que ya cometimos una vez
+Elegí cualquier umbral candidato usando SOLO una parte de los datos (por ejemplo 2021-2023), y confirmá que se sostiene en la parte que no tocaste para elegirlo (2024-2025) — la misma disciplina train/test que usamos para encontrar el blend de run line. Si un umbral se ve bien pero no se sostiene fuera de muestra, descartalo como ruido, no lo reportes como hallazgo.
+
+### Paso 3 — Reportar con honestidad, incluyendo el tamaño de muestra
+Para cada umbral que pruebes, decime cuántos partidos quedan en ese subgrupo — un umbral muy alto puede dejar tan pocos partidos que cualquier resultado sea puro ruido, aunque el intervalo de confianza no cruce cero por casualidad. Marcá explícitamente cuáles resultados considerás confiables y cuáles no por tamaño de muestra.
+
+### Paso 4 — Decisión con el mismo criterio de siempre
+Si encontrás un umbral de probabilidad, en algún mercado, que le gane al mercado real en accuracy Y Brier a la vez, de forma confiable y validada fuera de muestra, marcalo como candidato serio. Si no encontrás nada así en ninguno de los tres mercados, decilo con total claridad — en ese caso, confirmamos que no hay ninguna versión de MLB (ni por EV, ni por probabilidad, ni por subgrupos de confianza) que tenga ventaja real hoy, y lo dejamos documentado así.
+
+### Paso 5 — No actives nada en producción
+Seguimos en modo investigación y backtest.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md` con esta última ronda de análisis. Resumen corto en la terminal (8-10 líneas): si encontraste algún umbral de probabilidad, en algún mercado, que sea un candidato real y confiable, o si confirmás que no hay ninguno.

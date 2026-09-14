@@ -1,0 +1,24 @@
+Dos cosas: sacar la Championship (segunda división de Inglaterra) de la app por completo, y terminar de automatizar Eredivisie y Primeira Liga (sin la Championship). Esto reemplaza el pedido anterior de sumar las 3 juntas — si ya habías avanzado con la Championship en ese prompt, hay que deshacerlo.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Verificar el estado actual
+Confirmá si ya habías empezado a integrar la Championship (E1) al pipeline automático a partir del prompt anterior. Decime qué tan lejos habías llegado (¿está en `equipos_por_liga.json`? ¿en `update-csv.yml`? ¿en algún dropdown del frontend?).
+
+### Paso 2 — Sacar la Championship de todos lados
+Quitá la Championship completamente de la app: de `equipos_por_liga.json`, de cualquier dropdown o selector en el frontend, de `update-csv.yml` si llegaste a agregarla ahí, y de cualquier otro lugar donde el motor o la app la referencien. Confirmá con un grep que no queda ninguna referencia suelta.
+
+### Paso 3 — Automatizar Eredivisie y Primeira Liga (sin Championship)
+Sumá Eredivisie (N1) y Primeira Liga (P1) al mismo pipeline automático que ya usan las 5 ligas principales — descarga de CSV vía `update-csv.yml` + regeneración automática de `equipos_por_liga.json` a partir de la temporada más reciente. Confirmá que el sitio football-data.co.uk responde bien para estos dos códigos antes de integrarlos (la vez pasada había dado 503).
+
+### Paso 4 — Verificar contra la corrección manual anterior
+Comparé el resultado automático de Eredivisie y Primeira Liga contra la corrección manual que ya habías hecho (commit 971d331) — deberían coincidir por set.
+
+### Paso 5 — Tests
+Actualizá o quitá los tests que dependían de la Championship, y sumá tests para la automatización de Eredivisie y Primeira Liga. Corré la suite completa y confirmá que sigue en verde.
+
+### Paso 6 — Mostrame el diff antes de pushear
+Como siempre, mostrame el diff completo (incluyendo qué se borró de la Championship) y esperá mi confirmación antes de hacer commit y push.
+
+## ENTREGABLE
+Al final, dame un resumen simple y claro (una lista corta) de cómo queda el estado de TODAS las competiciones después de este cambio: cuáles se actualizan solas de forma automática, y cuáles siguen necesitando revisión manual una vez al año. Esperá mi confirmación antes de pushear.

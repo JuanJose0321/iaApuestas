@@ -1,0 +1,24 @@
+Cambio de plan: SportsGameOdds pide tarjeta de crédito para el plan gratis a pesar de anunciar "sin tarjeta" (confirmado en el checkout real), así que no seguí con esa. Vamos con SharpAPI en su lugar, que sí confirma plan gratis sin tarjeta.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar cobertura real de run line en SharpAPI
+Igual que te había pedido con la otra opción: antes de nada, hacé una llamada de prueba a la API de SharpAPI y confirmá si el plan gratis efectivamente trae el mercado de run line para MLB (no solo moneyline/totals), y no solo lo que dice la página de marketing. Tené en cuenta las limitaciones del plan gratis (12 requests/minuto, acceso a 2 casas de apuestas, demora de 60 segundos en los datos) — la demora no nos afecta porque solo vamos a guardar partidos ya jugados, no apostar en vivo.
+
+### Paso 2 — Conectar el seguimiento en vivo
+Si la cobertura está OK, conectá `mlb_live_tracking.py` a esta API para que, todos los días, guarde las cuotas de run line de los partidos programados, y al día siguiente las reconcilie con el resultado real (ya tenés la conexión a MLB Stats API para eso).
+
+### Paso 3 — Automatizar la recolección diaria
+Armá un workflow (o cron, lo que corresponda) para que esto corra solo todos los días, guardando todo en un log que después podamos analizar. Respetá el límite de 12 requests/minuto.
+
+### Paso 4 — Avisarme cuando haya masa crítica
+No hace falta que me digas nada hasta que se acumule una cantidad razonable de partidos, teniendo en cuenta que quedan pocas semanas de temporada regular 2026. Cuando llegue ese punto, corré el blend 30/70 sobre esos datos reales y decime si se sostiene.
+
+### Paso 5 — Sanity check del umbral de probabilidad
+Esto sigue pendiente de la vez pasada: confirmá que la banda de probabilidad 0.58-0.60 para run line (donde subir más el umbral empeora en vez de mejorar) no es un artefacto de pocas muestras en los extremos — revisá cuántos partidos hay en cada bin de probabilidad que usaste para esa conclusión.
+
+### Paso 6 — Seguir sin activar nada en producción
+Esto sigue siendo acumulación de datos y validación, no vamos a mostrarle nada a nadie todavía.
+
+## ENTREGABLE
+Resumen corto en la terminal (5-6 líneas): si la cobertura de run line funcionó con SharpAPI, cómo quedó configurada la recolección automática, y el resultado del sanity check del umbral de probabilidad.

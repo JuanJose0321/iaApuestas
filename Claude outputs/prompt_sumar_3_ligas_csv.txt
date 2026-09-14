@@ -1,0 +1,26 @@
+Ya confirmé el diff del arreglo de raíz de las 5 ligas domésticas — dale push a eso ahora.
+
+Además, quiero que sumes Championship, Eredivisie y Primeira Liga al mismo pipeline automático (códigos E1, N1 y P1 de football-data.co.uk), ya que encontraste que usan la misma fuente y el mismo formato que las 5 principales.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar que el sitio responde
+Verificá primero que football-data.co.uk ya no está devolviendo 503 (probá con una liga que sabés que existe, como control, antes de asumir que E1/N1/P1 están disponibles). Si sigue caído, no sigas con el resto de este prompt — avisame y lo reintentamos más tarde.
+
+### Paso 2 — Sumar las 3 competiciones al pipeline
+Agregá la descarga de los CSV de Championship (E1), Eredivisie (N1) y Primeira Liga (P1) al mismo workflow que ya descarga las 5 ligas principales (`update-csv.yml`), y sumalas a la misma lógica de regeneración automática de `equipos_por_liga.json` que armaste en el paso anterior (la que deriva la lista de equipos de la temporada más reciente del CSV, no de la unión histórica).
+
+### Paso 3 — Verificar contra lo que ya corregiste a mano
+Compará el resultado automático para estas 3 competiciones contra la corrección manual que ya hiciste (commit 971d331) — deberían coincidir por set, igual que pasó con las 5 principales. Si no coinciden, decime exactamente en qué difieren antes de seguir.
+
+### Paso 4 — Tests
+Sumá tests para estas 3 competiciones igual que hiciste para las 5 originales. Corré la suite completa y confirmá que sigue en verde.
+
+### Paso 5 — Mostrame el diff antes de pushear
+Igual que la vez pasada, mostrame el diff completo en la terminal y esperá mi confirmación antes de hacer commit y push.
+
+## FUERA DE ALCANCE
+No toques Brasileirão, Champions League, Europa League, MLS, Liga MX ni Liga Profesional Argentina en este prompt — esas quedan en revisión manual por ahora, ya lo hablamos aparte.
+
+## ENTREGABLE
+Resumen corto en la terminal (5-6 líneas): si el sitio respondió bien, si las 3 competiciones nuevas coinciden con la corrección manual, y confirmación de que estás esperando mi ok antes de pushear.

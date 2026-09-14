@@ -1,0 +1,31 @@
+Con lo que encontramos en `mlb_diagnostico_y_diseño.md` (el Elo de solo equipo pierde claro contra el mercado, 50.71% vs 55.37%), quiero que ataques los próximos pasos concretos que vos mismo identificaste, empezando por el que creés que es la palanca más importante: el rating del pitcher abridor.
+
+## CONTEXTO
+
+El hallazgo clave fue que un modelo de solo equipo no tiene forma de competir en moneyline porque le falta la variable más importante de béisbol: quién abre el partido. Antes de invertir en pulir cualquier otra cosa, hay que confirmar si sumar esto cambia el panorama.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Rating de abridor con Retrosheet
+Usando los game logs de Retrosheet (que según tu reporte ya incluyen abridores), construí un rating simple por pitcher abridor — puede ser tan simple como un Elo propio para pitchers, o una métrica basada en su historial reciente (ERA, WHIP, o lo que tengas disponible y sea confiable con los datos que ya tenés, sin necesitar fuentes nuevas todavía). Combinalo con el rating de equipo existente para el modelo de moneyline.
+
+### Paso 2 — Probar Binomial Negativa para carreras
+Reemplazá el supuesto de Poisson por Binomial Negativa en el modelo de carreras (over/under), ya que las carreras de béisbol suelen tener más varianza de la que Poisson asume. Compará ambos supuestos en el mismo backtest.
+
+### Paso 3 — Conseguir cuotas de over/under separadas
+El dataset actual solo trae una cuota combinada de total, lo cual no permite comparar el modelo contra el mercado real en este mercado. Buscá si el mismo mirror de GitHub u otra fuente gratuita tiene over y under por separado; si no la encontrás, decilo con claridad y dejá over/under sin validar contra mercado por ahora (no inventes ni asumas una cuota).
+
+### Paso 4 — Extender el dataset si es posible
+Si podés conseguir datos confiables de temporadas más recientes (2022 en adelante) sin gastar en una fuente paga, sumalos al backtest. Si no hay nada confiable y gratis más reciente que 2021, quedate con lo que ya tenés y decilo explícitamente.
+
+### Paso 5 — Backtest completo con las mejoras
+Repetí el mismo backtest walk-forward de la vez pasada (nunca datos futuros para predecir el pasado) con: (a) el modelo original de solo equipo como baseline, (b) el modelo con rating de abridor sumado, (c) Poisson vs. Binomial Negativa para carreras. Medí accuracy y Brier score de cada variante contra el mercado real, para los tres mercados (moneyline, run line, y over/under si conseguiste cuotas separadas).
+
+### Paso 6 — Decisión con el mismo criterio de siempre
+Una variante solo se considera "ganadora" si le gana al mercado real en accuracy Y Brier score a la vez, en el mercado que corresponda. Si ninguna lo logra, decilo con total claridad — no se activa nada en producción todavía, y quedaría como una investigación abierta para más adelante (por ejemplo, con una fuente de datos de pitchers más rica).
+
+### Paso 7 — No actives nada en producción
+Seguimos en modo investigación y backtest, igual que la vez pasada. Nada de esto se conecta a la UI ni genera picks reales todavía.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md` con los resultados de este backtest ampliado. Al final, resumen corto en la terminal (8-10 líneas): si el rating de abridor cambió el panorama de moneyline, qué distribución ganó para carreras, si pudiste conseguir cuotas de over/under separadas, y si alguna variante ya le gana al mercado real en algún mercado.

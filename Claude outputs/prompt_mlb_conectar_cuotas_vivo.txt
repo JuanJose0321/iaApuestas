@@ -1,0 +1,24 @@
+Ya elegí un proveedor de cuotas en vivo: SportsGameOdds (plan gratis, sin tarjeta — 2500 objetos/mes, 10 requests/min). Me registré y ya tengo la API key, te la voy a pasar directo acá en la terminal (no por el chat). Conectá `mlb_live_tracking.py` a esta fuente.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar cobertura real de run line
+Antes que nada, hacé una llamada de prueba a la API y confirmá si efectivamente trae el mercado de run line para partidos de MLB (no solo moneyline/totals). Si no lo trae en el plan gratis a pesar de lo que dice la publicidad, decímelo de inmediato — en ese caso probamos con SharpAPI como alternativa (mismo trato: sin tarjeta, yo te paso la key cuando la tenga).
+
+### Paso 2 — Conectar el seguimiento en vivo
+Si la cobertura está OK, conectá `mlb_live_tracking.py` a esta API para que, todos los días, guarde las cuotas de run line de los partidos programados, y al día siguiente las reconcilie con el resultado real (ya tenés la conexión a MLB Stats API para eso). Ojo con el límite de 10 requests/minuto y 2500 objetos/mes — decime si hace falta ajustar la frecuencia para no pasarnos del límite gratis.
+
+### Paso 3 — Automatizar la recolección diaria
+Armá un workflow (o cron, lo que corresponda) para que esto corra solo todos los días sin que yo tenga que acordarme de dispararlo a mano, guardando todo en un log que después podamos analizar.
+
+### Paso 4 — Avisarme cuando haya masa crítica
+No hace falta que me digas nada hasta que se acumule una cantidad razonable de partidos (decime vos qué te parece razonable como primer chequeo, teniendo en cuenta que quedan pocas semanas de temporada regular 2026). Cuando llegue ese punto, corré el blend 30/70 sobre esos datos reales y decime si se sostiene.
+
+### Paso 5 — Sanity check del umbral de probabilidad
+Aparte de esto, quiero que revises algo del hallazgo de la vez pasada: dijiste que el criterio de selección para run line es probabilidad, pero que a diferencia de tenis, subir el umbral más allá de 0.60 empeora en vez de mejorar, y recomendaste una banda angosta (0.58-0.60). Ese patrón no monótono es raro — confirmá que no es un artefacto de pocas muestras en los extremos (por ejemplo, revisá cuántos partidos hay en cada bin de probabilidad que usaste para esa conclusión) antes de que lo demos por bueno.
+
+### Paso 6 — Seguir sin activar nada en producción
+Esto sigue siendo acumulación de datos y validación, no vamos a mostrarle nada a nadie todavía.
+
+## ENTREGABLE
+Resumen corto en la terminal (5-6 líneas): si la cobertura de run line funcionó con este proveedor, cómo quedó configurada la recolección automática, y el resultado del sanity check del umbral de probabilidad.

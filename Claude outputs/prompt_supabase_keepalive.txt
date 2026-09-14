@@ -1,0 +1,32 @@
+Necesito que armes un "keep-alive" automático para que Supabase no vuelva a pausar el proyecto por inactividad — la semana pasada se pausó solo (su plan gratuito pausa proyectos después de 7 días sin actividad) y quiero evitar que se repita.
+
+## CONTEXTO
+
+Supabase pausa automáticamente los proyectos del plan gratuito tras ~7 días sin actividad. Ya nos pasó una vez. La idea es hacerle una consulta chiquita y de solo lectura cada pocos días, para que siempre cuente como "en uso" sin importar si yo entro a la app esa semana o no. Ya existen en este repo workflows parecidos (`.github/workflows/update-tennis.yml`, `.github/workflows/reporte-semanal-tenis.yml`) que ya usan los secrets `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` configurados en GitHub — reusá el mismo patrón de conexión a Supabase que ya usan esos scripts.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Crear el script de ping
+Creá `src/scripts/supabase_keepalive.py` que:
+- Se conecte a Supabase con las credenciales de siempre.
+- Haga una consulta mínima, de solo lectura, sobre una tabla que ya existe (por ejemplo, contar cuántas filas tiene `apuestas`, o traer 1 fila cualquiera con `limit(1)`) — no debe modificar ningún dato.
+- Imprima en la terminal un mensaje simple de éxito con la fecha/hora y el resultado (por ejemplo "Ping OK - apuestas tiene 208 filas"), o un error claro si la conexión falla.
+- Si la consulta falla, el script debe terminar con código de salida distinto de cero, para que GitHub Actions marque la corrida como fallida y sea visible en la pestaña Actions si alguna vez deja de funcionar.
+
+### Paso 2 — Crear el workflow
+Creá `.github/workflows/supabase-keepalive.yml` con:
+- Cron cada 3 días (ajustá la expresión cron para que corra, por ejemplo, lunes/jueves a alguna hora tranquila en UTC) + `workflow_dispatch` para poder dispararlo a mano.
+- Que instale las dependencias necesarias y corra `src/scripts/supabase_keepalive.py`, usando los secrets `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya configurados en el repositorio (no hace falta pedírmelos de nuevo, ya están cargados).
+- A diferencia de los otros workflows, este NO necesita hacer ningún commit — solo corre el script y termina. No le agregues pasos de git innecesarios.
+
+### Paso 3 — Probalo
+Corré el script una vez localmente para confirmar que se conecta bien y no rompe nada. Si podés, disparalo también vía `workflow_dispatch` en GitHub Actions para confirmar que corre bien ahí (recordá que en este entorno de terminal no tenés forma de disparar workflows de GitHub Actions vos mismo — avisame si hace falta que yo lo dispare manualmente desde la web, como hicimos con el del reporte semanal).
+
+### Paso 4 — Tests
+Agregá un test básico (puede ser simple) que confirme que el script maneja bien tanto el caso de éxito como el de error de conexión, sin necesitar una conexión real a Supabase durante el test (usá un mock). Corré la suite completa después para confirmar que sigue en verde.
+
+### Paso 5 — Commit
+Commit selectivo (nunca `-A` ni `.`) con mensaje claro, y no te olvides del `git push` al final.
+
+## ENTREGABLE
+Al final dame un resumen corto en la terminal (5-6 líneas): confirmación de que el script funciona, la frecuencia del cron que quedó configurada, y si hace falta que yo disparé el workflow manualmente una vez desde GitHub para confirmarlo en el entorno real.

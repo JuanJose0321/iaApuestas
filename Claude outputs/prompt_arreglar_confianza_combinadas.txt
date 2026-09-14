@@ -1,0 +1,34 @@
+Encontré un problema en cómo se muestra la confianza y el riesgo de las apuestas combinadas (Dupla, Tripleta) en el frontend de fútbol — no toca el motor predictivo ni el criterio de selección de picks, es un problema de cómo se calcula/muestra un número.
+
+## CONTEXTO
+
+Viendo picks reales de un partido (Barcelona vs Feyenoord), la Tripleta (Gana Barcelona + Más de 2.5 + Anotan ambos) muestra:
+- Probabilidad combinada: 54.6%
+- EV: 107.8%
+- Badge: "Verde" / "Riesgo Bajo"
+- Barra de CONFIANZA: 100%
+
+Una probabilidad real de 54.6% es apenas mejor que una moneda al aire, así que llamarla "Riesgo Bajo" con 100% de confianza es engañoso, sin importar qué tan bueno sea el EV matemático de esa combinación. Es el mismo tipo de error conceptual que corregimos en tenis (confundir "esto tiene valor esperado positivo" con "esto es probable que pase") pero a nivel de las combinadas, no del modelo base.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Encontrar dónde se calcula esto
+Buscá en el código de fútbol (probablemente donde se arman las combinadas "Dupla"/"Tripleta") cómo se calculan hoy los campos CONFIANZA y el badge de riesgo ("Riesgo Bajo"/"Riesgo Medio"/etc.) para una apuesta combinada. Confirmá si CONFIANZA se está calculando en base al EV de la combinada, si simplemente hereda el valor de una de las patas individuales, o si hay algún bug que la deja fija en 100% sin importar la probabilidad combinada real.
+
+### Paso 2 — Corregir el cálculo
+CONFIANZA y el badge de riesgo de una combinada deben reflejar la probabilidad combinada real de que se cumplan todas las condiciones a la vez (el mismo número de probabilidad que ya se muestra, 54.6% en este ejemplo), no el EV. Definí umbrales razonables para los badges de riesgo en combinadas (por ejemplo, algo como: Riesgo Bajo si la probabilidad combinada es alta, Riesgo Medio/Alto a medida que baja) — decime qué umbrales elegiste y por qué, y si es razonable reusar los mismos umbrales de probabilidad que ya usamos en tenis (`UMBRAL_VERDE`/`UMBRAL_AMARILLO`) o si hace falta ajustarlos para el caso de combinadas.
+
+### Paso 3 — No toques el criterio de selección de picks
+Esto es solo sobre cómo se muestra la confianza/riesgo de una combinada ya generada — no cambies qué combinadas se generan ni el criterio EV vs probabilidad para los picks individuales de fútbol, eso ya lo dejamos definido aparte.
+
+### Paso 4 — Verificar con ejemplos reales
+Con el mismo ejemplo (Barcelona vs Feyenoord) u otro similar, confirmá que después de tu corrección la Tripleta con 54.6% de probabilidad ya NO se muestra como "Riesgo Bajo"/100% de confianza.
+
+### Paso 5 — Tests
+Agregá tests que cubran combinadas de 2 y 3 patas con distintas probabilidades combinadas, confirmando que el badge y la confianza bajan cuando la probabilidad combinada baja, independientemente de qué tan alto sea el EV. Corré la suite completa y confirmá que sigue en verde.
+
+### Paso 6 — Mostrame el diff antes de pushear
+Como siempre con cambios de producción, mostrame el diff completo y esperá mi confirmación antes de hacer commit y push.
+
+## ENTREGABLE
+Resumen corto en la terminal (6-8 líneas): dónde estaba el problema, qué umbrales de probabilidad usaste para las combinadas, y confirmación de que estás esperando mi ok antes de pushear.

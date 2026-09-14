@@ -1,0 +1,31 @@
+Quiero hacerle al motor de fútbol el mismo tratamiento riguroso que le hicimos a tenis esta temporada (auditoría + backtest walk-forward contra datos reales), porque nunca pasó por ese proceso. Arrancó la Champions League y antes de armar picks ahí quiero saber qué tan bien funciona realmente el motor.
+
+## CONTEXTO
+
+En tenis hicimos todo este camino: auditamos el motor, encontramos mejoras reales con backtest (burn-in de 12 años, decay, H2H), descartamos otras que no ayudaban (shrink_elo, Elo por superficie), y más adelante encontramos un problema grande: el filtro `MIN_EV` que decidía qué partidos mostrar como pick rendía peor que tirar una moneda al aire contra cuotas reales, y lo reemplazamos por un filtro de probabilidad (`MIN_PROB_PICK`). El motor de fútbol nunca pasó por ninguno de estos pasos — solo sé que combina Poisson con datos de forma/H2H, y que a diferencia de tenis, el dataset de fútbol SÍ tiene cuotas históricas reales (columnas B365H/B365D/B365A), así que la validación debería ser más directa, sin necesitar simular nada.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Auditoría del motor actual
+Revisá el código del motor de fútbol (probablemente en `src/engines/`) y explicame:
+- Qué modelo usa (Poisson u otro), qué variables entran (forma, H2H, xG si hay, etc.).
+- Cómo decide hoy si un partido genera pick (¿usa un `MIN_EV` como tenis tenía antes, o algo distinto?) y cómo calcula la confianza/badge (verde/amarillo/manual, si existe ese mismo esquema).
+- Si hay alguna función de decay, ajuste por local/visitante, o algo específico de fútbol que no tenga tenis.
+
+### Paso 2 — Verificar los datos disponibles para backtest
+Confirmá qué tan grande es el dataset histórico de fútbol (cuántos partidos, qué ligas, qué rango de fechas, si están actualizados por el workflow `update-csv.yml`), y confirmá que las cuotas reales (B365H/D/A) están completas para la mayoría de esos partidos. Si ya existe un script de backtest para fútbol (parecido a `backtest_tennis.py`), decime dónde está; si no existe, construí uno nuevo con la misma metodología walk-forward que usamos en tenis (nunca usar datos futuros para predecir el pasado).
+
+### Paso 3 — Correr el backtest completo
+Con cuotas reales (no hace falta simular nada, a diferencia de tenis), medí:
+- Accuracy y Brier score del modelo prediciendo 1X2, comparado contra: (a) la probabilidad implícita de las propias cuotas de la casa de apuestas (esa es la vara más alta y más justa de comparar), y (b) simplemente apostar siempre al favorito según la cuota.
+- Lo mismo que hicimos en tenis: repetí la validación de si el criterio de EV que usa hoy el motor para decidir qué mostrar como pick realmente funciona, o si (como pasó en tenis) filtrar por probabilidad rinde mejor contra cuotas reales. Como acá sí tenemos cuotas reales desde el vamos, esta validación debería ser directa y confiable.
+- Desglosá el resultado por liga si hay suficiente variedad, y marcá específicamente qué tan bien cubierta está la Champions League en los datos históricos (¿hay suficientes partidos de la competencia en las temporadas pasadas para que el modelo la haya "visto" bien, o depende sobre todo de datos de ligas domésticas?).
+
+### Paso 4 — Revisar lo que ya hay en producción
+De la tabla `apuestas`, contá cuántas apuestas de fútbol hay ya registradas con resultado, y qué accuracy real vienen teniendo hasta ahora — es el mismo tipo de chequeo que veníamos haciendo en tenis.
+
+### Paso 5 — No actives ni cambies nada todavía
+Este es un diagnóstico completo, igual que el primero que hicimos con tenis. No toques `tennis_improved.py` ni el motor de fútbol. Si encontrás algo que amerite corregirse (por ejemplo, el mismo problema del EV), dejalo documentado como hallazgo con la evidencia, para decidir juntos el siguiente paso — no lo actives directo.
+
+## ENTREGABLE
+Un archivo `futbol_diagnostico_completo.md` con todo el detalle. Al final dame un resumen corto en la terminal (8-10 líneas): qué tan bien está el motor de fútbol hoy comparado con el mercado real, si encontraste algún problema parecido al de tenis, qué tan bien cubierta está la Champions League en los datos, y cuáles serían los 2-3 próximos pasos más importantes antes de confiar en picks de fútbol con plata real.

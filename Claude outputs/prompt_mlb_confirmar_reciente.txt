@@ -1,0 +1,21 @@
+El blend 30% modelo / 70% mercado para run line de MLB dio un resultado sólido (le gana al mercado en accuracy y Brier, validado en 4 cortes distintos de 2011-2021). Antes de pensar en activarlo, necesito confirmar que esa ventaja sigue existiendo en el mercado actual — toda la evidencia que tenemos es de hace 5-15 años, y los mercados de apuestas se ajustan con el tiempo.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Buscar una fuente de datos recientes, aunque sea chica
+Investigá si hay alguna forma de conseguir resultados + cuotas de run line de partidos de MLB de 2022 en adelante, aunque sea una muestra reducida. Esto puede ser una fuente histórica que no hayas probado todavía, o una API de cuotas en vivo/reciente con tier gratuito (por ejemplo The Odds API u otra que conozcas) de la cual puedas ir guardando partidos ya jugados de esta temporada 2026 en adelante. No hace falta que sea tan grande como el dataset de 2011-2021, incluso unos cientos de partidos recientes ya nos dirían algo.
+
+### Paso 2 — Si encontrás algo: confirmar que el blend sigue funcionando
+Con el peso ya fijo (30/70, no lo vuelvas a ajustar con estos datos nuevos — el objetivo es confirmar, no reoptimizar), corré el mismo blend sobre los datos recientes que consigas y medí accuracy y Brier contra el mercado real de esos partidos. Si la muestra es chica, decime el tamaño exacto y qué tan confiable es la conclusión con esa cantidad de partidos.
+
+### Paso 3 — Si no encontrás nada reciente
+Si no hay ninguna fuente viable de datos 2022+, decilo con claridad. En ese caso, la alternativa es armar un modo de "seguimiento en vivo": generar predicciones del blend para partidos reales de lo que queda de la temporada 2026 (o el arranque de 2027), guardarlas sin mostrárselas a nadie ni tocar plata real, y comparar contra el resultado real a medida que se van jugando — así construimos evidencia reciente nosotros mismos con el tiempo. Si te parece viable, proponé cómo armarías ese seguimiento (qué datos necesitarías en vivo, de dónde, y cómo lo automatizarías).
+
+### Paso 4 — Diseñar el criterio de selección de picks para run line
+Ahora que sabemos que el blend sí tiene ventaja real (al menos en el período estudiado), probá con los mismos datos de 2011-2021 si conviene filtrar los picks de run line por EV o por probabilidad (o alguna combinación), igual que hicimos en tenis y fútbol — no lo asumas, decidilo con evidencia. Esto es necesario para saber, el día que activemos esto, cuáles de todas las predicciones mostrarle al usuario como pick recomendado.
+
+### Paso 5 — No actives nada en producción todavía
+Seguimos en modo investigación. No conectes nada a la UI ni tenis ni fútbol se tocan.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md`. Resumen corto en la terminal (8-10 líneas): si conseguiste confirmar el blend con datos recientes (y con qué tamaño de muestra), o si proponés el modo de seguimiento en vivo como alternativa, y qué encontraste sobre el criterio de selección (EV vs probabilidad) para run line.

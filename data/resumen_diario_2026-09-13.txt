@@ -1,0 +1,67 @@
+=== Resumen diario de picks -- 2026-09-13 ===
+
+MLB
+  Run Line: 7/15 aciertos (46.7%)
+  Moneyline: 7/15 aciertos (46.7%)
+  Totales: 6/15 aciertos (40.0%)
+  Primera entrada: 4/7 aciertos (57.1%)
+
+FUTBOL
+  1X2: 3/4 aciertos (75.0%)
+
+NFL
+  Moneyline: 8/11 aciertos (72.7%) (1 pendientes)
+  Spread: 5/11 aciertos (45.5%) (1 pendientes)
+  Totales: 5/10 aciertos (50.0%) (1 pendientes)
+
+TENIS
+  Moneyline: 5/9 aciertos (55.6%) (2 pendientes)
+
+Fallos de hoy:
+  [MLB Run Line] NYA vs NYN -- pick: away, resultado real: {'home_score': 2, 'away_score': 0}
+  [MLB Run Line] TOR vs BAL -- pick: away, resultado real: {'home_score': 8, 'away_score': 1}
+  [MLB Run Line] TBA vs HOU -- pick: away, resultado real: {'home_score': 14, 'away_score': 4}
+  [MLB Run Line] MIL vs CIN -- pick: home, resultado real: {'home_score': 3, 'away_score': 4}
+  [MLB Run Line] BOS vs KCA -- pick: away, resultado real: {'home_score': 4, 'away_score': 1}
+  [MLB Run Line] OAK vs SEA -- pick: away, resultado real: {'home_score': 8, 'away_score': 7}
+  [MLB Run Line] SFN vs SDN -- pick: home, resultado real: {'home_score': 4, 'away_score': 6}
+  [MLB Run Line] DET vs COL -- pick: away, resultado real: {'home_score': 8, 'away_score': 1}
+  [MLB Moneyline] ATL vs PHI -- pick: home, resultado real: {'home_score': 4, 'away_score': 9}
+  [MLB Moneyline] TBA vs HOU -- pick: away, resultado real: {'home_score': 14, 'away_score': 4}
+  [MLB Moneyline] MIA vs LAN -- pick: away, resultado real: {'home_score': 6, 'away_score': 4}
+  [MLB Moneyline] MIL vs CIN -- pick: home, resultado real: {'home_score': 3, 'away_score': 4}
+  [MLB Moneyline] SLN vs CHA -- pick: away, resultado real: {'home_score': 3, 'away_score': 1}
+  [MLB Moneyline] CHN vs PIT -- pick: home, resultado real: {'home_score': 3, 'away_score': 4}
+  [MLB Moneyline] OAK vs SEA -- pick: away, resultado real: {'home_score': 8, 'away_score': 7}
+  [MLB Moneyline] ARI vs TEX -- pick: home, resultado real: {'home_score': 6, 'away_score': 7}
+  [MLB Totales] WAS vs ANA -- pick: under, resultado real: {'home_score': 6, 'away_score': 5}
+  [MLB Totales] ATL vs PHI -- pick: under, resultado real: {'home_score': 4, 'away_score': 9}
+  [MLB Totales] NYA vs NYN -- pick: over, resultado real: {'home_score': 2, 'away_score': 0}
+  [MLB Totales] TOR vs BAL -- pick: under, resultado real: {'home_score': 8, 'away_score': 1}
+  [MLB Totales] MIA vs LAN -- pick: under, resultado real: {'home_score': 6, 'away_score': 4}
+  [MLB Totales] MIN vs CLE -- pick: under, resultado real: {'home_score': 2, 'away_score': 9}
+  [MLB Totales] MIL vs CIN -- pick: over, resultado real: {'home_score': 3, 'away_score': 4}
+  [MLB Totales] OAK vs SEA -- pick: under, resultado real: {'home_score': 8, 'away_score': 7}
+  [MLB Totales] ARI vs TEX -- pick: under, resultado real: {'home_score': 6, 'away_score': 7}
+  [MLB Primera entrada] MIN vs CLE -- pick: under, resultado real: {'home_anota_1ra': False, 'away_anota_1ra': True}
+  [MLB Primera entrada] CHN vs PIT -- pick: under, resultado real: {'home_anota_1ra': False, 'away_anota_1ra': True}
+  [MLB Primera entrada] SFN vs SDN -- pick: under, resultado real: {'home_anota_1ra': False, 'away_anota_1ra': True}
+  [Futbol] Sassuolo vs Juventus -- pick: 2, resultado real: {'goles_local': 3, 'goles_visitante': 2, 'resultado': '1'}
+  [NFL Moneyline] HOU vs BUF -- pick: home, resultado real: {'home_score': 31, 'away_score': 36}
+  [NFL Moneyline] LAC vs ARI -- pick: home, resultado real: {'home_score': 14, 'away_score': 26}
+  [NFL Moneyline] NYG vs DAL -- pick: away, resultado real: {'home_score': 28, 'away_score': 20}
+  [NFL Spread] LV vs MIA -- pick: away, resultado real: {'home_score': 27, 'away_score': 13}
+  [NFL Spread] NYG vs DAL -- pick: away, resultado real: {'home_score': 28, 'away_score': 20}
+  [NFL Spread] JAX vs CLE -- pick: away, resultado real: {'home_score': 34, 'away_score': 10}
+  [NFL Spread] CAR vs CHI -- pick: home, resultado real: {'home_score': 37, 'away_score': 59}
+  [NFL Spread] TEN vs NYJ -- pick: home, resultado real: {'home_score': 10, 'away_score': 23}
+  [NFL Spread] IND vs BAL -- pick: home, resultado real: {'home_score': 23, 'away_score': 41}
+  [NFL Totales] HOU vs BUF -- pick: under, resultado real: {'home_score': 31, 'away_score': 36}
+  [NFL Totales] MIN vs GB -- pick: under, resultado real: {'home_score': 39, 'away_score': 22}
+  [NFL Totales] JAX vs CLE -- pick: over, resultado real: {'home_score': 34, 'away_score': 10}
+  [NFL Totales] CAR vs CHI -- pick: under, resultado real: {'home_score': 37, 'away_score': 59}
+  [NFL Totales] IND vs BAL -- pick: under, resultado real: {'home_score': 23, 'away_score': 41}
+  [Tenis] Caroline Dolehide vs Sara Sorribes Tormo -- pick: away, ganador real: Caroline Dolehide
+  [Tenis] Anastasia Tikhonova vs Whitney Osuigwe -- pick: home, ganador real: Whitney Osuigwe
+  [Tenis] Lois Boisson vs Panna Udvardy -- pick: home, ganador real: Panna Udvardy
+  [Tenis] Bianca Andreescu vs Cristina Bucsa -- pick: home, ganador real: Cristina Bucsa

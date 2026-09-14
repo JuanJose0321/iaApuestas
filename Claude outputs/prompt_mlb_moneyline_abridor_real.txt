@@ -1,0 +1,21 @@
+La nueva fuente de datos que encontraste (2021-2025, sportsbookreview.com, 97.92% de coincidencia con Retrosheet) ya nos dio una respuesta clara sobre run line (el blend 30/70 ya no le gana al mercado reciente, descartado). Pero esta misma fuente probablemente puede desbloquear algo que quedó pendiente: nunca pudimos probar el moneyline con rating de abridor contra el mercado real, porque el cruce con los datos viejos estaba roto.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar que esta fuente nueva permite el cruce con abridores
+Confirmá que el dataset nuevo (o su cruce con Retrosheet, ya que da 97.92% de coincidencia) trae o permite reconstruir quién fue el abridor de cada equipo en cada partido. Si no lo trae directamente, confirmá que el cruce con Retrosheet es lo bastante bueno como para agregarlo de forma confiable.
+
+### Paso 2 — Backtest de moneyline con abridor contra mercado real
+Con esto resuelto, corré por primera vez el backtest walk-forward completo de moneyline (equipo + rating de abridor, el mismo que armaste hace unos días) contra las cuotas reales de este dataset 2021-2025. Medí accuracy y Brier score contra el mercado real, igual que hicimos con run line.
+
+### Paso 3 — Decisión con el mismo criterio de siempre
+Si el modelo con abridor le gana al mercado real en accuracy Y Brier a la vez, marcalo como candidato serio. Si no, decilo con claridad — en ese caso, igual que con run line, no habría nada más que investigar en moneyline por ahora sin una fuente de datos genuinamente nueva (no solo mejor procesada).
+
+### Paso 4 — Revisar también el over/under si es posible
+De paso, confirmá si este nuevo dataset trae cuotas de over/under separadas (recordá que el dataset viejo solo traía una combinada) — si es así, correlo también contra el mercado real, ya que nunca pudimos validar ese mercado.
+
+### Paso 5 — No actives nada en producción
+Seguimos en modo investigación y backtest.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md` con estos resultados finales. Resumen corto en la terminal (6-8 líneas): si el moneyline con abridor le gana al mercado real con este dataset mejor, y si pudiste validar over/under. Con esto deberíamos tener el panorama completo y definitivo de los tres mercados de MLB.

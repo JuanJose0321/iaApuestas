@@ -1,0 +1,30 @@
+Necesito que revises y actualices las listas de ligas/equipos de fútbol que usa la app — están desactualizadas: hay equipos que ascendieron o descendieron de categoría la temporada pasada y siguen apareciendo en la liga vieja (o no aparecen en la nueva).
+
+## CONTEXTO
+
+Esto es un problema de mantenimiento de datos, no del motor predictivo — no toca nada de lo que estuvimos validando con backtest, así que no hace falta el mismo nivel de rigor estadístico, solo corregir los datos.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Encontrar dónde están esas listas
+Buscá en el repo todos los lugares donde exista una lista fija de equipos por liga. Esto puede estar en más de un lugar, revisalos todos:
+- Algún JSON/CSV/diccionario en Python que alimente los dropdowns o selects del formulario de fútbol en el frontend (probablemente en `templates/` o en algún archivo de configuración en `src/`).
+- El dataset histórico de football-data.co.uk que ya se actualiza vía `.github/workflows/update-csv.yml` — ojo, esto es el historial de partidos jugados, no necesariamente la lista de equipos vigentes de la temporada actual, así que puede no ser la fuente correcta para saber "quién juega hoy en cada liga".
+- Cualquier lugar donde el motor de fútbol (`src/engines/`) use nombres de equipos para buscar su Elo/forma/H2H — confirmá si ahí también hay una lista fija de equipos por liga que pueda estar desactualizada.
+
+Listame todos los archivos donde encontraste una lista de equipos por liga, y decime la fecha o temporada a la que corresponde cada una según el propio archivo (git log, comentarios, o el nombre del archivo).
+
+### Paso 2 — Confirmar qué tan desactualizadas están
+Para las 5 ligas domésticas que ya tenemos (identificá cuáles son exactamente revisando el código), compará la lista de equipos que tiene la app hoy contra los ascensos/descensos reales de la temporada 2025-26 (la que terminó antes de esta temporada 2026-27 que está en curso). Necesito que confirmes con una fuente confiable (por ejemplo Wikipedia de la tabla final de cada liga, o el propio football-data.co.uk si ya tiene cargada la temporada nueva) cuáles equipos subieron, cuáles bajaron, y si la lista actual de la app ya los refleja o no.
+
+### Paso 3 — Corregir las listas
+Actualizá cada lista que encontraste en el Paso 1 para que refleje los equipos vigentes de la temporada 2026-27 en cada una de las 5 ligas. Si hay más de un lugar con la misma información duplicada (por ejemplo, una lista en el frontend y otra distinta en el motor), avisame explícitamente si están inconsistentes entre sí y unificalas a una sola fuente si es razonable hacerlo sin romper nada.
+
+### Paso 4 — Verificar que no rompiste nada
+Corré la suite de tests completa y confirmá que sigue en verde. Si el frontend depende de estas listas para generar los dropdowns, probá manualmente (o con un test) que el formulario de fútbol sigue funcionando y muestra los equipos correctos por liga.
+
+### Paso 5 — Commit
+Commit selectivo (nunca `-A` ni `.`) con mensaje claro explicando qué ligas/equipos se actualizaron, y no te olvides del `git push` al final. Confirmá el push comparando contra el remoto, no asumas que "commiteado" significa "ya está en GitHub".
+
+## ENTREGABLE
+Al final dame un resumen corto en la terminal (8-10 líneas): en qué archivo(s) estaban las listas, qué tan desactualizadas estaban (cuántos equipos mal, cuáles), qué corregiste, y confirmación de que el push se hizo y los tests siguen pasando.

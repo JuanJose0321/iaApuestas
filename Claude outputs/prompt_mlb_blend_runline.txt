@@ -1,0 +1,25 @@
+Con lo que encontraste ayer, quiero seguir dos líneas en paralelo: intentar arreglar el cruce roto entre el dataset de cuotas y Retrosheet, y explorar si un blend entre el modelo de Binomial Negativa y el mercado puede cerrar la brecha de Brier en run line, ya que ese fue el hallazgo más prometedor hasta ahora (le gana al mercado en accuracy, pero pierde en Brier).
+
+## CONTEXTO
+
+Run line con Binomial Negativa es el primer caso en todo este proyecto (tenis, fútbol o MLB) donde un modelo le gana al mercado real en accuracy con solidez estadística (+1.64pp). Pero pierde en Brier, así que según nuestro criterio de siempre (ganar en accuracy Y Brier a la vez) todavía no califica para activarse. Quiero ver si mezclando la probabilidad del modelo con la probabilidad implícita del mercado, en algún punto intermedio, se puede quedar con la ventaja de accuracy sin perder la calibración.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Intentar reparar el cruce Retrosheet-cuotas con matching flexible
+El cruce exacto por fecha/equipo dio 0% porque el scraper del mirror tiene un bug. Antes de rendirte, probá un matching más flexible: mapeo de abreviaturas de equipo (pueden estar en formatos distintos entre las dos fuentes), tolerancia de ±1 día en la fecha (por zonas horarias o dobleheaders), y cualquier otra heurística razonable. Medí qué porcentaje de cobertura lográs. Si no llegás a una cobertura alta y confiable (yo diría que menos de 90% no es confiable para un backtest serio), no lo fuerces — documentalo como limitación y seguí con el Paso 3 igual, que no depende de esto.
+
+### Paso 2 — Si el cruce se arregla: repetir el backtest completo con abridor incluido
+Si lográs un cruce confiable, repetí el backtest walk-forward de moneyline y run line con el modelo completo (equipo + rating de abridor + Binomial Negativa) contra el mercado real, mismo criterio de siempre.
+
+### Paso 3 — Probar blends de modelo vs. mercado para run line
+Usando el mismo dataset de cuotas que ya te funcionó (sin necesitar el cruce con Retrosheet), probá distintos pesos de mezcla entre la probabilidad del modelo de Binomial Negativa y la probabilidad implícita del mercado para run line — por ejemplo 100/0 (solo modelo, lo que ya probaste), 80/20, 50/50, 20/80, 0/100 (solo mercado). Para cada peso, medí accuracy y Brier contra el mercado real. Buscamos si existe algún punto intermedio que gane en accuracy Y Brier a la vez, no asumas que tiene que ser 100% modelo.
+
+### Paso 4 — Decisión con el mismo criterio de siempre
+Si algún blend (o el modelo con abridor, si llegaste a probarlo) le gana al mercado real en accuracy Y Brier a la vez, marcalo como candidato serio y decime cuál es exactamente. Si ninguno lo logra, decilo con total claridad.
+
+### Paso 5 — No actives nada en producción
+Seguimos en modo investigación y backtest. Nada de esto se conecta a la UI todavía.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md` con los resultados. Resumen corto en la terminal (8-10 líneas): si pudiste arreglar el cruce y qué cobertura lograste, y sobre todo, si algún blend de run line logró ganarle al mercado en accuracy Y Brier a la vez — si es así, esa sería la primera vez en todo el proyecto que tenemos algo activable fuera de tenis.

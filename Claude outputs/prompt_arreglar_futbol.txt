@@ -1,0 +1,29 @@
+Con lo que encontramos en `futbol_diagnostico_completo.md`, necesito que ataques el problema de fondo del motor de fútbol — no le gana al mercado, y el componente de XGBoost está diluyendo en vez de sumar. Una vez resuelto eso, quiero que retestees si conviene cambiar el criterio de selección de picks de EV a probabilidad, igual que hicimos en tenis, pero recién sobre un modelo que ya tenga alguna ventaja real — no antes.
+
+## CONTEXTO
+
+El diagnóstico anterior encontró: (1) el ensemble actual (60% XGBoost + 40% Poisson) rinde peor que el mercado y que "apostar siempre al favorito" (53.94% vs 54.14% accuracy, Brier 0.5827 vs 0.5767); (2) el Poisson solo, sin XGBoost, ya rinde mejor que el ensemble completo; (3) subir el umbral de EV empeora el ROI real de forma monótona, igual que pasaba en tenis, pero a diferencia de tenis, filtrar solo por probabilidad tampoco arregla el ROI en el estado actual del motor — el problema de fondo es que el modelo no tiene ventaja real, no solo el filtro de selección.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Diagnosticar por qué el XGBoost diluye en vez de sumar
+Sin tocar el motor de producción todavía, investigá en un entorno de prueba: ¿el XGBoost se entrenó alguna vez con la misma disciplina walk-forward que usamos en tenis (nunca entrenar con datos futuros), o se entrenó de otra forma que puede tener fuga de información o sobreajuste? ¿Qué variables usa? ¿Hay algo obviamente mal calibrado?
+
+### Paso 2 — Probar alternativas de peso/reentrenamiento contra el backtest completo
+Sobre los mismos 7,008 partidos y la misma metodología walk-forward del diagnóstico anterior, probá varias variantes y compará accuracy y Brier score de cada una contra el mercado real:
+1. Poisson solo (0% XGBoost) — ya sabemos que le gana al ensemble actual, confirmalo de nuevo como baseline.
+2. XGBoost reentrenado correctamente con walk-forward real (si el Paso 1 encuentra que el entrenamiento actual tiene un problema de metodología) — a ver si corrigiendo eso el XGBoost sí aporta valor.
+3. Distintos pesos de mezcla Poisson/XGBoost (por ejemplo 100/0, 80/20, 50/50, 40/60 actual) para ver cuál combinación es mejor, no asumas que tiene que ser 0% o 100%.
+4. Si ninguna variante con XGBoost supera al Poisson solo, quedate con Poisson solo como la opción a considerar.
+
+### Paso 3 — Elegir la mejor variante con criterio claro
+La variante ganadora tiene que superar tanto al mercado real (probabilidad implícita de las cuotas) como a "apostar siempre al favorito", en accuracy Y Brier score a la vez — no alcanza con ganar en una sola métrica. Si ninguna variante lo logra, decilo con toda claridad: significa que el motor de fútbol necesita más trabajo de fondo (features nuevas, más datos, etc.) antes de ser usable, y no se activa nada.
+
+### Paso 4 — Solo si el Paso 3 encuentra una variante ganadora: retestear el filtro de selección
+Con la variante que sí demuestre ventaja real sobre el mercado, repetí la validación que hicimos en tenis: comparar el filtro actual de `MIN_EV` contra filtrar por probabilidad (varios umbrales), y contra combinaciones, usando las cuotas reales que ya tenemos para fútbol. Recién en este punto tiene sentido decidir si el motor de fútbol también debería pasar de EV a probabilidad como criterio de selección — hacelo con la misma evidencia rigurosa que usamos en tenis, no lo asumas.
+
+### Paso 5 — No actives nada en producción todavía
+Todo esto es investigación y backtest, en un entorno separado del motor real. No toques el archivo de producción del motor de fútbol hasta que tengamos un resultado claro y yo lo confirme.
+
+## ENTREGABLE
+Un archivo `futbol_backtest_mejoras.md` con la comparación completa de variantes (Paso 2), la decisión del Paso 3 con su justificación, y si corresponde, el resultado del Paso 4. Al final dame un resumen corto en la terminal (8-10 líneas): si encontraste una variante que sí le gane al mercado, cuál es, y si además conviene cambiar el criterio de selección de EV a probabilidad en fútbol o no.

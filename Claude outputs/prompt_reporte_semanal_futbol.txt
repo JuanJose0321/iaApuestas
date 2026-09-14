@@ -1,0 +1,22 @@
+Ya tenemos el reporte semanal automático de tenis (`src/scripts/reporte_semanal_tenis.py` + el workflow que corre los lunes). Quiero que hagas lo mismo para fútbol, para poder ver con el tiempo cómo le va realmente al motor con datos reales, sin tener que pedirlo manualmente.
+
+## CONTEXTO
+
+Este reporte es solo de monitoreo — no decide ni activa ningún cambio por sí solo, igual que el de tenis. La idea es simplemente tener visibilidad continua de accuracy real de fútbol contra lo que va pasando, dado que ya sabemos (por el diagnóstico y backtest anteriores) que el motor de fútbol no le gana al mercado — este reporte nos va a servir para confirmar si eso sigue siendo así con el tiempo, o si algo cambia.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Adaptar el script existente
+Tomá `src/scripts/reporte_semanal_tenis.py` como base y creá `src/scripts/reporte_semanal_futbol.py`, adaptado a la tabla de apuestas de fútbol (usá la misma tabla `apuestas` filtrando por deporte, o la tabla que corresponda — confirmá cuál es). Debe reportar: cuántas apuestas de fútbol con resultado hay esa semana, accuracy real, y si es posible, comparación contra la probabilidad implícita de las cuotas reales (igual que hicimos en el backtest).
+
+### Paso 2 — Workflow
+Creá el workflow de GitHub Actions correspondiente (o sumá un paso al mismo workflow de tenis si tiene sentido reusar el cron), para que corra automáticamente cada semana.
+
+### Paso 3 — Tests
+Agregá tests para el nuevo script, siguiendo el mismo patrón que los de tenis. Corré la suite completa y confirmá que sigue en verde.
+
+### Paso 4 — Commit
+Commit selectivo (nunca `-A` ni `.`) con mensaje claro, y confirmá el push comparando contra el remoto.
+
+## ENTREGABLE
+Resumen corto en la terminal (5-6 líneas): confirmación de que el script funciona, la frecuencia configurada, y si hace falta que yo dispare el workflow manualmente una vez desde GitHub para confirmarlo, como hicimos con los otros.

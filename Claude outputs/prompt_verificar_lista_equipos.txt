@@ -1,0 +1,15 @@
+Necesito que me des la lista completa y actual de equipos por liga que quedó en `src/data/equipos_por_liga.json` después de la corrección que hiciste — quiero verificarla yo mismo por fuera, cruzándola con otra fuente independiente antes de dar el tema por cerrado.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Mostrame el archivo tal cual quedó
+Imprimí en la terminal el contenido completo de `src/data/equipos_por_liga.json` tal como quedó después de tu corrección (commit 10874e0), liga por liga, con el nombre exacto de cada equipo tal como está guardado en el archivo (por si hay diferencias de formato como "Athletic Bilbao" vs "Athletic Club").
+
+### Paso 2 — Confirmá cuántos equipos tiene cada liga
+Para cada una de las 5 ligas, decime cuántos equipos hay en la lista y si ese número coincide con el tamaño real de la liga (por ejemplo, LaLiga y Premier League tienen 20 equipos, Bundesliga tiene 18, etc. — confirmá el número correcto de cada una, no asumas que las 5 tienen 20).
+
+### Paso 3 — No corrijas nada todavía
+Este paso es solo de verificación y reporte, no toques el archivo. Si al revisar de nuevo notás algo que te parece raro o inconsistente, señalalo como una duda en el resumen, pero no lo cambies vos — yo lo voy a cruzar con otra fuente y te aviso si hace falta un ajuste.
+
+## ENTREGABLE
+En la terminal, dame la lista completa de las 5 ligas con sus equipos exactos (formato simple: nombre de la liga, y debajo la lista de equipos), más la cantidad de equipos por liga del Paso 2. No hace falta que generes ningún archivo nuevo para esto, con la salida en la terminal alcanza.

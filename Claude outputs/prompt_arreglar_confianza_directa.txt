@@ -1,0 +1,30 @@
+Ya confirmé el fix de confianza para las combinadas (Dupla/Tripleta) — dale push a eso. Ahora quiero cerrar el mismo problema para los picks individuales de fútbol ("directa"), que mencionaste que siguen usando `calcular_confianza()` sin cambios.
+
+## CONTEXTO
+
+`calcular_confianza()` calcula `prob * ev_factor`, donde `ev_factor` se satura en 2.0 para cualquier EV ≥ 10%. Eso significa que un pick individual con probabilidad moderada (por ejemplo 55%) pero EV alto (≥10%) también puede dar una confianza inflada a 100% y badge "verde", exactamente el mismo error que acabamos de corregir en las combinadas — simplemente no lo vimos en pantalla todavía porque los ejemplos que revisamos tenían probabilidad genuinamente alta de por sí.
+
+Esto NO es lo mismo que cambiar el criterio de selección de EV a probabilidad en fútbol (eso ya lo dejamos definido: no hay evidencia de que ayude, porque el modelo no le gana al mercado). Esto es solo corregir que el número de confianza y el badge de color reflejen la probabilidad real, igual que ya hace tenis y las combinadas — no cambia qué picks se generan ni se muestran, solo cómo se etiqueta la confianza de cada uno.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar el alcance del problema
+Con un ejemplo armado a mano (por ejemplo prob=55%, EV=12%), confirmá que `calcular_confianza()` efectivamente da un resultado inflado (cerca de 100%/verde) para un pick "directa", igual que pasaba antes con las combinadas.
+
+### Paso 2 — Aplicar el mismo criterio que ya usamos en tenis y en las combinadas
+Cambiá `calcular_confianza()` (o creá una función nueva para "directa" si preferís no tocar la que ya existe, para no romper nada que dependa de ella en otro lado) para que la confianza de un pick individual de fútbol se calcule en base a la probabilidad real, sin el multiplicador de EV. Reusá los mismos umbrales de probabilidad que ya usaste para las combinadas (UMBRAL_VERDE=0.75 / UMBRAL_AMARILLO=0.65 / UMBRAL_ROJO=0.50) para mantener un solo significado de "verde" en toda la app.
+
+### Paso 3 — Confirmar que no afecta el criterio de selección
+Este cambio es solo de cómo se calcula/muestra la confianza — no debe afectar qué picks se generan ni se guardan como recomendados (eso sigue dependiendo de `MIN_EV`, sin cambios). Confirmá explícitamente que no tocaste esa parte.
+
+### Paso 4 — Verificar con el ejemplo real
+Con el mismo pick de tu primer ejemplo (Más de 2.5, prob=93.9%, EV=79.3%) confirmá que sigue dando "verde"/alta confianza después del cambio (porque la probabilidad ya era alta de por sí), y con el ejemplo del Paso 1 (prob=55%, EV=12%) confirmá que ya NO da "verde"/100%.
+
+### Paso 5 — Tests
+Agregá tests para picks individuales con distintas combinaciones de probabilidad y EV, confirmando que la confianza sigue a la probabilidad y no al EV. Corré la suite completa y confirmá que sigue en verde.
+
+### Paso 6 — Mostrame el diff antes de pushear
+Como siempre, mostrame el diff completo y esperá mi confirmación antes de hacer commit y push.
+
+## ENTREGABLE
+Resumen corto en la terminal (6-8 líneas): confirmación de que reprodujiste el problema en "directa" antes de corregirlo, qué cambiaste, y confirmación de que estás esperando mi ok antes de pushear.

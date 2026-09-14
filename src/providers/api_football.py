@@ -310,11 +310,11 @@ def get_team_statistics(team_id: int, league_id: int, season: int) -> dict | Non
     return data["response"]
 
 
-def get_fixtures_today(league_id: int | None = None) -> list:
-    """Partidos del día de hoy. Filtra por liga si se especifica."""
+def get_fixtures_today(league_id: int | None = None, fecha: str | None = None) -> list:
+    """Partidos del día de hoy (o de `fecha`, 'YYYY-MM-DD', si se pasa). Filtra por liga si se especifica."""
     import datetime
-    today = datetime.date.today().isoformat()
-    params = {"date": today}
+    fecha = fecha or datetime.date.today().isoformat()
+    params = {"date": fecha}
     if league_id:
         params["league"] = league_id
     data = _get("fixtures", params)

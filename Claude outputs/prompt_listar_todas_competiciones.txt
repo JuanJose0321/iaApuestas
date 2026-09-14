@@ -1,0 +1,15 @@
+Necesito que me muestres el contenido completo y actual de `src/data/equipos_por_liga.json`, tal como quedó después de tu último commit (971d331) — todas las competiciones, no un resumen de qué cambió.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Imprimí el archivo completo
+Mostrame, competición por competición, la lista completa de equipos tal como está guardada ahora mismo en el archivo, para las 14 competiciones (las 5 ligas domésticas europeas + Championship, Liga MX, MLS, Brasileirão, Eredivisie, Primeira Liga, Liga Profesional Argentina, Champions League, Europa League). Nombre exacto de cada equipo tal como aparece en el JSON, sin resumir ni listar solo lo que cambió — quiero ver la lista final completa de cada una.
+
+### Paso 2 — Cantidad de equipos por competición
+Para cada una, confirmá cuántos equipos hay en la lista.
+
+### Paso 3 — No toques nada
+Este pedido es solo de lectura/reporte. No modifiques el archivo ni hagas ningún commit nuevo.
+
+## ENTREGABLE
+La salida completa en la terminal, liga por liga (o competición por competición), con la lista de equipos y la cantidad al lado de cada una.

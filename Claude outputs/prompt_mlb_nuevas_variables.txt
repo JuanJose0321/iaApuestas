@@ -1,0 +1,36 @@
+Quiero que investigues si sumar variables adicionales al modelo de run line (el que usamos en el seguimiento en vivo) ayuda a cerrar la brecha contra el mercado. El usuario preguntó específicamente por: efecto del estadio donde se juega, la racha/forma reciente de cada equipo, y el historial de enfrentamientos directos (H2H) entre los dos equipos.
+
+## CONTEXTO
+
+Primero necesito que confirmes con precisión qué variables usa HOY el modelo de run line ("modelo puro", Binomial Negativa sobre tasas de anotación) — específicamente si ya incorpora algo de esto o no, porque no quedó claro en los reportes anteriores. No asumas, confirmalo revisando el código.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Confirmar el estado actual
+Revisá `src/engines/` (el motor de MLB) y confirmá explícitamente: ¿el modelo ya pondera la forma reciente de cada equipo (o usa la temporada completa por igual)? ¿ya ajusta por el estadio donde se juega? ¿usa algo de historial de enfrentamientos directos entre los dos equipos? Documentá el estado real, no lo que "debería" tener.
+
+### Paso 2 — Efecto de estadio (park factor)
+Retrosheet trae el estadio de cada partido. Investigá si podés construir un "park factor" simple por estadio (cuántas carreras se anotan de más o de menos ahí comparado al promedio de la liga — esto es un concepto bien documentado en sabermetría, no hace falta inventar nada) y sumarlo al modelo de carreras.
+
+### Paso 3 — Forma reciente (racha)
+Probá una versión del modelo que pondere más los últimos partidos de cada equipo (por ejemplo últimos 10-15 juegos) en vez de tratar toda la temporada por igual, similar a como tenis y fútbol ya manejan la forma reciente con decay.
+
+### Paso 4 — Historial de enfrentamientos directos (H2H)
+Investigá si hay suficiente historial de enfrentamientos entre cada par de equipos como para que un ajuste de H2H tenga sentido estadístico (en MLB los equipos de la misma liga se enfrentan bastante seguido en la temporada, a diferencia de tenis). Si la muestra por par de equipos es muy chica para decir algo confiable, decilo con claridad en vez de forzarlo.
+
+### Paso 5 — Backtest de cada variable, una por una y combinadas, con la misma disciplina de siempre
+Para cada variable nueva (y alguna combinación si tiene sentido), corré el backtest walk-forward contra el dataset real 2021-2025, calibrando en una parte de los datos (por ejemplo 2021-2023) y confirmando en la otra (2024-2025) que no tocaste para elegir nada — exactamente la misma disciplina que usamos para el blend de run line y el rating de abridor. Medí accuracy y Brier contra el mercado real para cada variante.
+
+### Paso 6 — Decisión con el mismo criterio de siempre
+Una variante solo cuenta como candidata real si le gana al mercado en accuracy Y Brier a la vez, de forma confiable y validada fuera de muestra. Si ninguna lo logra, decilo con total claridad — sería una confirmación más de que hace falta información genuinamente nueva (tipo Statcast), no ajustes sobre las mismas variables de siempre.
+
+### Paso 7 — No actives nada en producción
+Seguimos en modo investigación y backtest.
+
+### Paso 8 — Mostrame los partidos de hoy en los tres mercados, solo para observar
+Después de todo lo anterior, quiero ver, igual que hicimos con run line el otro día, los partidos de MLB de hoy pero ahora en los tres mercados: moneyline, over/under de carreras, y run line/spread (para uno de los dos equipos alcanza, no hace falta repetirlo para ambos). Para cada partido, mostrame la probabilidad que calcula el modelo (la mejor versión que hayas confirmado, con las variables nuevas si alguna resultó confiable, o el modelo actual si ninguna lo fue) y la cuota real de mercado de SharpAPI para cada uno de los tres mercados.
+
+Esto es pura observación para que el usuario vea cómo salen estos partidos sin apostar nada — no es una recomendación de apuesta, y no hace falta que armes ninguna automatización nueva para esto, un cálculo puntual con lo que ya tenés alcanza. Aclarálo explícitamente en tu respuesta: como ya sabemos que ningún mercado le gana al mercado real en promedio, esta tabla es solo para mirar y aprender, no para actuar sobre ella con dinero real.
+
+## ENTREGABLE
+Actualizá `mlb_diagnostico_y_diseño.md`. Resumen corto en la terminal (8-10 líneas): qué variables tenía el modelo realmente antes de este prompt, qué encontraste con park factor, forma reciente y H2H (cada una por separado), y si alguna combinación logró ser un candidato real y confiable. Al final, la tabla del Paso 8 con los partidos de hoy en los tres mercados.

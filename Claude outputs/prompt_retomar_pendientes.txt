@@ -1,0 +1,15 @@
+Mientras esperamos a que se acumulen datos reales de MLB (eso sigue corriendo solo, no lo toques), quiero retomar dos cosas que quedaron pendientes de hace un tiempo.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Reintentar Eredivisie y Primeira Liga
+La vez pasada football-data.co.uk estaba devolviendo 503 para los códigos N1 y P1 (Eredivisie y Primeira Liga), así que no pudimos sumarlas al pipeline automático de equipos (el mismo que ya usan las 5 ligas principales). Probá de nuevo si el sitio responde ahora. Si funciona, segui con lo que ya habíamos planeado: sumarlas al mismo workflow de descarga (`update-csv.yml`) y a la regeneración automática de `equipos_por_liga.json`, verificando que el resultado coincida por set con la corrección manual que ya está en el archivo. Mostrame el diff y esperá mi confirmación antes de pushear, como siempre.
+
+### Paso 2 — Confirmar el estado del reporte semanal de fútbol
+Te había pedido armar `src/scripts/reporte_semanal_futbol.py` (siguiendo el mismo patrón que el de tenis) y su workflow correspondiente. Confirmame si eso ya se hizo y quedó pusheado, o si quedó pendiente entre todo lo demás. Si ya existe, corré una prueba manual para confirmar que funciona bien. Si no existe todavía, armalo ahora siguiendo el mismo patrón de `reporte_semanal_tenis.py`.
+
+### Paso 3 — Tests y confirmación de push
+Como siempre, corré la suite completa antes de cualquier commit, y mostrame el diff de cualquier cambio de producción antes de pushear.
+
+## ENTREGABLE
+Resumen corto en la terminal (6-8 líneas): si Eredivisie/Primeira Liga se pudieron sumar esta vez, y el estado real del reporte semanal de fútbol (si ya estaba hecho, si lo armaste ahora, o si necesita mi confirmación de push).

@@ -1,0 +1,36 @@
+Quiero agregar un tercer deporte a la app: MLB (béisbol), con tres mercados: moneyline (quién gana), over/under de carreras totales, y run line (el spread de béisbol, normalmente ±1.5 carreras). Quiero que lo construyas siguiendo la misma arquitectura que ya usamos para tenis y fútbol — no empieces desde cero conceptualmente, calcá el patrón que ya funciona.
+
+## CONTEXTO IMPORTANTE — LEÉ ESTO ANTES DE EMPEZAR
+
+Con tenis encontramos una mejora real y la activamos con evidencia. Con fútbol encontramos que el modelo no le gana al mercado, así que no activamos ningún cambio de criterio sin evidencia. Para MLB vamos a seguir exactamente la misma disciplina: nada de lo que construyas en este prompt se activa en producción ni se le muestra al usuario con plata real hasta que un backtest walk-forward contra cuotas históricas reales demuestre que tiene sentido. Esto incluye la decisión de si los picks de MLB se filtran por EV o por probabilidad — NO asumas que debe ser por probabilidad solo porque así quedó tenis; esa decisión se toma con evidencia específica de MLB al final, no al principio.
+
+## LO QUE NECESITO QUE HAGAS
+
+### Paso 1 — Estudiar la arquitectura existente
+Revisá cómo están construidos `src/engines/tennis_improved.py` y `src/engines/football.py` (o el archivo que corresponda de fútbol): cómo se estructura un engine, cómo se conecta con `src/providers/`, cómo se sirve vía la API a `templates/index.html`, cómo se calcula y guarda la confianza (ya corregida para basarse en probabilidad, no en EV), y cómo se define `MIN_EV`/`MIN_PROB_PICK` en cada caso. Quiero que MLB siga el mismo patrón de carpetas y convenciones, no una estructura distinta.
+
+### Paso 2 — Investigar fuentes de datos para MLB
+Necesitamos, para poder hacer un backtest real:
+- Datos históricos de partidos/resultados de MLB (por ejemplo Retrosheet, que es gratis y tiene game logs completos con carreras por equipo).
+- Cuotas históricas reales de moneyline, run line y over/under (por ejemplo Sportsbook Reviews Online / sportsbookreviewsonline.com, que tiene históricos gratis en Excel/CSV por temporada, o alguna alternativa si esa no está disponible o confiable).
+- Alguna fuente de datos de la temporada en curso (por ejemplo la API oficial de MLB Stats, que es gratis) para saber roster de equipos vigentes, calendario, etc.
+Confirmame qué tan grande y confiable es cada fuente que encuentres, cuántas temporadas de historia tienen con cuotas reales, y si alcanza para un backtest walk-forward serio (como hicimos con tenis y fútbol).
+
+### Paso 3 — Diseñar el modelo base (sin implementar todavía)
+Antes de escribir código de producción, proponeme cómo modelarías cada mercado:
+- Moneyline: probablemente algo tipo Elo/rating de poder por equipo, con un ajuste importante que no existe en fútbol ni tenis: el pitcher abridor de cada equipo influye muchísimo más que un solo jugador en otros deportes — investigá si es viable incorporar un rating por pitcher abridor (aunque sea simple) o si por ahora conviene arrancar solo con rating de equipo y dejarlo como mejora futura.
+- Over/under de carreras: algo basado en tasas de anotación de cada equipo (ofensiva propia vs. defensiva/pitcheo del rival), similar en espíritu al Poisson que usamos en fútbol para goles, pero calibrado para las carreras de béisbol.
+- Run line: se puede derivar de las mismas probabilidades de moneyline más la distribución de diferencia de carreras esperada.
+Explicame las opciones y tradeoffs, no implementes todavía — quiero decidir el enfoque antes de que se escriba código de producción.
+
+### Paso 4 — Construir el modelo en un entorno de prueba y hacer backtest walk-forward
+Una vez que confirmemos el enfoque del Paso 3, implementalo en un entorno separado (no en producción todavía) y corré un backtest walk-forward con los datos reales del Paso 2 — nunca uses datos futuros para predecir el pasado, misma disciplina de siempre. Medí accuracy y Brier score de cada mercado (moneyline, over/under, run line) contra: (a) la probabilidad implícita de las cuotas reales del mercado, y (b) una regla simple (por ejemplo, favorito siempre gana en moneyline).
+
+### Paso 5 — Solo si el modelo tiene ventaja real: decidir el criterio de selección
+Igual que hicimos en los otros dos deportes: si el Paso 4 muestra que el modelo le gana al mercado en algún mercado, ahí sí probá EV vs. probabilidad como criterio de selección con las cuotas reales que ya tenés, y elegí con evidencia. Si ningún mercado le gana al mercado real, decilo con claridad — en ese caso construimos el motor pero lo dejamos en modo seguimiento, igual que estamos considerando con fútbol, hasta no tener más ventaja.
+
+### Paso 6 — No actives nada en producción todavía
+Todo esto es investigación, diseño y backtest. No conectes nada a la UI ni generes picks reales para el usuario hasta que yo confirme los resultados del backtest.
+
+## ENTREGABLE
+Un archivo `mlb_diagnostico_y_diseño.md` con: qué fuentes de datos encontraste y qué tan buenas son, la propuesta de diseño del Paso 3, y si llegaste a correr el backtest del Paso 4, los resultados completos. Al final, resumen corto en la terminal (8-10 líneas): si conviene seguir adelante con MLB, qué tan buena pinta la ventaja del modelo (si la hay) en cada uno de los tres mercados, y cuáles serían los próximos pasos concretos antes de mostrarle esto al usuario con plata real.
