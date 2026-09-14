@@ -2165,3 +2165,95 @@ por temporada, no un rolling fino dentro de la temporada.
 **Nada en produccion.** Archivo modificado: `backtest_mlb_statcast_full.py`
 (parametrizado por ventana + bootstrap directo vs baseline). No hay
 archivos ni cache nuevos -- misma fuente de datos que la Ronda 14.
+
+## Ronda 16 — Combinar TODO (localia + bullpen + xERA) en un solo modelo, y desarmarlo pieza por pieza
+
+Pregunta directa del usuario: si ninguna pieza gana sola, ¿combinarlas
+TODAS -- localia (Ronda 10), split abridor/bullpen (Ronda 11) y xERA de
+abridor (Ronda 13, la unica que mejoro el baseline sola) -- no cierra la
+brecha? Y si no, ir sacando piezas una por una para ver cual ayuda y cual
+resta.
+
+### Paso 1 — Diseño: misma muestra para las 6 variantes, comparacion justa
+
+Problema con comparar directamente los numeros de rondas anteriores: cada
+ronda exigia que solo SUS propios datos estuvieran disponibles (Ronda 10
+exigia park_id, Ronda 11 exigia bullpen rolling, Ronda 13 exigia xERA),
+asi que cada backtest corria sobre un subconjunto distinto de partidos --
+comparar sus resultados directamente no es un ablation justo.
+`backtest_mlb_combinado_total.py` filtra a la INTERSECCION de todos los
+requisitos (rolling de equipo, bullpen rolling, park_id, xERA de
+temporada anterior de ambos abridores) y calcula las 6 variantes sobre
+exactamente el mismo conjunto de 6,246 partidos (6,049 para totales):
+
+`base` (solo equipo) -- `park` (+localia) -- `bullpen` (+split ERA
+generico, sin xERA) -- `xera` (+split con xERA de abridor) --
+`park_bullpen` (+localia+bullpen) -- `full` (+localia+bullpen+xERA, TODO
+junto, nunca probado antes).
+
+Se agrego tambien un bootstrap +variante-vs-BASELINE (no solo vs mercado,
+como en rondas anteriores) para poder afirmar con confianza estadistica
+si cada pieza ayuda, perjudica, o no hace nada -- no solo mirar el punto
+estimado.
+
+### Paso 2 — Resultado: ninguna combinacion gana limpio, y algunas empeoran con significancia estadistica
+
+| Mercado | Variante | acc vs baseline | Brier vs baseline | Significativo (CI no cruza 0) |
+|---|---|---|---|---|
+| Run line | +localia | +0.00pp | ~0.0000 | No |
+| | +bullpen (sin xERA) | -0.61pp | +0.0020 | **Si, empeora en ambas** |
+| | +xERA+bullpen | +0.46pp | -0.0010 | No |
+| | +localia+bullpen | -0.43pp | +0.0019 | **Si, Brier empeora** |
+| | **TODO junto** | +0.34pp | -0.0009 | No |
+| Moneyline | +localia | +0.00pp | ~0.0000 | No |
+| | +bullpen (sin xERA) | +0.37pp | +0.0018 | **Si, Brier empeora** |
+| | +xERA+bullpen | +0.75pp | -0.0015 | No |
+| | +localia+bullpen | +0.35pp | +0.0017 | **Si, Brier empeora** |
+| | **TODO junto** | +0.66pp | -0.0015 | No |
+| Totales | +localia | +0.05pp | ~0.0000 | No |
+| | +bullpen (sin xERA) | -0.38pp | -0.0005 | No |
+| | +xERA+bullpen | +0.84pp | +0.0100 | **Si, Brier empeora fuerte** |
+| | +localia+bullpen | +0.15pp | -0.0005 | No |
+| | **TODO junto** | +1.04pp | +0.0104 | **Si, Brier empeora fuerte** |
+
+(Contra el mercado real, como siempre, `gana_ambas=False` en las 6
+variantes y los 3 mercados -- la tabla de arriba es especificamente el
+ablation vs baseline, que es lo nuevo de esta ronda.)
+
+Lecturas concretas:
+
+- **La localia sola no hace absolutamente nada** en esta muestra -- ni
+  ayuda ni perjudica, en ningun mercado. Confirma la Ronda 10 con mas
+  fuerza (antes solo se sabia que no le ganaba al mercado; ahora se sabe
+  que tampoco cambia nada respecto al baseline).
+- **El split de bullpen generico (ERA, sin xERA) perjudica de forma
+  estadisticamente significativa** en run line (accuracy Y Brier a la
+  vez) y en moneyline (Brier) -- no es un empate dentro del ruido, el
+  bootstrap confirma que es una perdida real. Combinarlo con localia
+  (`park_bullpen`) hereda el mismo problema.
+- **Meter xERA (sola o en el combo completo) mejora accuracy en el punto
+  estimado pero a costa de un Brier significativamente peor en
+  totales** -- el modelo se pone mas "seguro" de sus aciertos pero
+  tambien mas seguro de sus errores, y el segundo efecto pesa mas en la
+  metrica de calibracion.
+- **"TODO junto" nunca gana de forma limpia en ningun mercado** -- o el
+  intervalo de confianza cruza cero (sin evidencia de mejora) o empeora
+  con significancia estadistica (Brier en totales, heredado de xERA).
+
+### Paso 3 — Decision: ninguna combinacion califica, se identifica una regla practica
+
+Mismo criterio de siempre (debe ganarle al mercado en accuracy Y Brier a
+la vez): ninguna de las 6 variantes pasa. Con este ablation ademas queda
+una regla practica para el resto del proyecto: **el split de bullpen ERA
+generico (sin identidad de abridor) resta valor de forma comprobada, no
+solo neutral** -- si en el futuro se vuelve a considerar separar
+abridor/bullpen, debe ser con xERA (identidad del abridor) o no hacerse,
+nunca con el ERA rolling generico de equipo que uso la Ronda 11 en
+solitario. Con esto se cierra la pregunta de "combinar todo" con
+evidencia directa en vez de intuicion -- ninguna combinacion de las
+piezas ya probadas cierra la brecha contra el mercado, y la unica pieza
+que aporta señal real (xERA) sigue funcionando mejor sola que mezclada.
+
+**Nada en produccion.** Archivo nuevo: `backtest_mlb_combinado_total.py`
+(ablation de las 6 variantes sobre muestra unica + bootstrap vs baseline
+y vs mercado). No hay cache nueva -- reusa toda la data ya descargada.
