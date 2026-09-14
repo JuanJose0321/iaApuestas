@@ -37,7 +37,9 @@ Mismo criterio de siempre para decidir: solo cuenta si le gana al mercado
 real en accuracy Y Brier a la vez. Standalone, no toca produccion.
 
 Uso:
-    python backtest_mlb_statcast_full.py
+    python backtest_mlb_statcast_full.py [N_STARTS_ROLLING]
+    (Ronda 14 probo N_STARTS_ROLLING=5; Ronda 15 lo reprueba con 10 y 15
+    para ver si una ventana mas ancha reduce el ruido de muestra chica.)
 """
 import sys
 from collections import defaultdict, deque
@@ -55,8 +57,8 @@ from backtest_mlb_over_under_confirmar import cargar_cuotas_totales_2022_2025
 
 ROLLING_N = bm.ROLLING_N
 MIN_ROLLING = bm.MIN_ROLLING_PARA_CONFIAR
-N_STARTS_ROLLING = 5        # arranques recientes del abridor especifico (identidad)
-MIN_STARTS_PITCHER = 3      # minimo de arranques con datos antes de confiar en su rating
+N_STARTS_ROLLING = int(sys.argv[1]) if len(sys.argv) > 1 else 5  # arranques recientes del abridor especifico (identidad)
+MIN_STARTS_PITCHER = max(3, round(N_STARTS_ROLLING * 0.6))       # minimo de arranques con datos antes de confiar en su rating
 PITCHES_POR_ENTRADA = 16.5  # promedio real de MLB, constante razonable no ajustada
 
 
@@ -266,9 +268,18 @@ def _reportar(nombre_mercado, registros, prefijo, clave_mkt, margen_fn):
               f"[{100*np.percentile(d_acc,2.5):+.2f},{100*np.percentile(d_acc,97.5):+.2f}]  "
               f"brier {brier_diff:+.4f} [{np.percentile(d_brier,2.5):+.4f},{np.percentile(d_brier,97.5):+.4f}]  "
               f"gana_ambas={gana}")
+    d_acc_sb, d_brier_sb = _bootstrap([r[f"{prefijo}_sc"] for r in filtrados], [r[f"{prefijo}_base"] for r in filtrados], y)
+    acc_diff_sb = (resultados["sc"][0] - resultados["base"][0]) * 100
+    brier_diff_sb = resultados["sc"][1] - resultados["base"][1]
+    gana_sb = np.percentile(d_acc_sb, 2.5) > 0 and np.percentile(d_brier_sb, 97.5) < 0
+    print(f"    +Statcast vs baseline: acc {acc_diff_sb:+.2f}pp "
+          f"[{100*np.percentile(d_acc_sb,2.5):+.2f},{100*np.percentile(d_acc_sb,97.5):+.2f}]  "
+          f"brier {brier_diff_sb:+.4f} [{np.percentile(d_brier_sb,2.5):+.4f},{np.percentile(d_brier_sb,97.5):+.4f}]  "
+          f"gana_ambas={gana_sb}")
 
 
 if __name__ == "__main__":
+    print(f"N_STARTS_ROLLING={N_STARTS_ROLLING}  MIN_STARTS_PITCHER={MIN_STARTS_PITCHER}")
     registros = ejecutar()
     _reportar("RUN LINE", registros, "p_rl", "p_rl_mkt",
               margen_fn=lambda r: 1 if (r["home_runs"] - r["away_runs"]) > -r["home_spread"] else 0)

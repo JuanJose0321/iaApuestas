@@ -2103,3 +2103,65 @@ rolling que la aproveche mejor que un promedio de temporada completa.
 `backtest_mlb_statcast_full.py` (backtest walk-forward). Cache de datos:
 `data/raw/statcast_pitcher_game/{2022..2025}.jsonl`,
 `data/raw/mlb_boxscores/{2022..2025}.jsonl` (ahora completo).
+
+## Ronda 15 — ¿Una ventana rolling mas ancha arregla el ruido de la Ronda 14?
+
+Pregunta directa del usuario tras la Ronda 14: si el problema es que 5
+arranques por pitcher es poca muestra, ¿una ventana mas ancha (10-15
+arranques) no reduciria el ruido? `backtest_mlb_statcast_full.py` se
+parametrizo (`N_STARTS_ROLLING` ahora es un argumento de linea de
+comandos, con `MIN_STARTS_PITCHER` escalando junto -- 6 para ventana 10,
+9 para ventana 15) para correr la misma variante con distintos anchos de
+ventana sin duplicar el script.
+
+### Paso 1 — Resultado por ventana
+
+| Mercado | Ventana | n | Baseline | + Statcast | Mercado real |
+|---|---|---|---|---|---|
+| Run line | 5 (Ronda 14) | 7,174 | 55.44% / 0.2561 | 54.29% / 0.2612 | 58.52% / 0.2408 |
+| | 10 | 6,164 | 55.65% / 0.2560 | 54.82% / 0.2563 | 58.24% / 0.2410 |
+| | 15 | 5,353 | 56.16% / 0.2546 | 55.22% / 0.2529 | 58.55% / 0.2403 |
+| Moneyline | 5 | 7,174 | 52.84% / 0.2603 | 53.96% / 0.2663 | 58.03% / 0.2407 |
+| | 10 | 6,164 | 52.99% / 0.2602 | 53.33% / 0.2603 | 58.06% / 0.2408 |
+| | 15 | 5,353 | 52.61% / 0.2608 | 53.45% / 0.2586 | 57.86% / 0.2414 |
+| Totales | 5 | 7,174 / 6,966 | 50.69% / 0.2676 | 50.23% / 0.2729 | 52.01% / 0.2491 |
+| | 10 | 6,164 / 5,988 | 50.77% / 0.2669 | 51.59% / 0.2679 | 51.77% / 0.2491 |
+| | 15 | 5,353 / 5,207 | 51.12% / 0.2653 | 51.07% / 0.2651 | 52.16% / 0.2489 |
+
+(La ventana mas ancha exige mas arranques previos del pitcher para
+confiar en su rating, asi que la muestra se achica de 7,174 a 5,353
+partidos en cada paso -- el baseline tampoco es idéntico entre filas por
+eso, cambia el subconjunto evaluado.)
+
+En el punto estimado, la ventana=15 en moneyline es la unica celda que
+mejora el baseline en accuracy Y Brier a la vez (+0.84pp accuracy, Brier
+0.0022 mejor) -- exactamente la mejora bidireccional que ninguna variante
+de Statcast walk-forward habia logrado en la Ronda 14.
+
+### Paso 2 — El bootstrap descarta que sea señal real
+
+Se agrego al script un bootstrap +Statcast-vs-baseline (ademas del que ya
+existia vs mercado). Para moneyline ventana=15: acc +0.84pp **[-0.34,
++2.05]**, brier -0.0022 **[-0.0046, +0.0002]** -- los dos intervalos de
+confianza cruzan cero, asi que `gana_ambas=False` incluso contra el
+baseline (no solo contra el mercado). El resto de las celdas de la tabla
+tienen el mismo problema o peor (run line ventana=15 ni siquiera mejora
+accuracy). **La mejora que se veia en el punto estimado es ruido de la
+muestra mas chica, no una señal real.**
+
+### Paso 3 — Decision: ventanas mas anchas no resuelven nada, se cierra la linea de Statcast walk-forward
+
+Ensanchar la ventana de 5 a 15 arranques no logro una mejora
+estadisticamente solida en ningun mercado -- ni contra el baseline ni
+contra el mercado real. Confirma la lectura de la Ronda 14 con mas
+evidencia: el problema no es solo el tamaño de la ventana walk-forward,
+sino que un rating por pitcher especifico actualizado dentro de temporada
+no le gana al xERA agregado de toda la temporada anterior (Ronda 13) con
+los datos disponibles hoy. Se cierra la linea de Statcast walk-forward
+por identidad de pitcher en su forma actual -- la señal que si funciono
+(Ronda 13) sigue siendo la de mas jugo real: un numero agregado y estable
+por temporada, no un rolling fino dentro de la temporada.
+
+**Nada en produccion.** Archivo modificado: `backtest_mlb_statcast_full.py`
+(parametrizado por ventana + bootstrap directo vs baseline). No hay
+archivos ni cache nuevos -- misma fuente de datos que la Ronda 14.
