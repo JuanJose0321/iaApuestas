@@ -2625,3 +2625,71 @@ refinamiento de la Ronda 18, no como hallazgo nuevo independiente.
 descarga de humedad historica), `humedad_piloto.py` (piloto),
 `backtest_mlb_clima_humedad.py` (modelo completo con clima+humedad).
 Cache de datos: `data/raw/mlb_humidity/{estadio}.json`.
+
+## Ronda 22 — Dias de descanso del abridor especifico: mejora el Brier con significancia, patron similar a la Ronda 19
+
+A pedido del usuario, prueba una variable nueva: cuantos dias pasaron
+desde el arranque ANTERIOR del abridor especifico de hoy (rastreado por
+`pitcher_id`, no por equipo -- distinto de la fatiga de BULLPEN de la
+Ronda 17, que no tenia señal). No requiere ninguna fuente nueva -- ya
+esta en `data/raw/mlb_boxscores/` (Ronda 11/13).
+
+### Paso 1 — Piloto 1: descanso largo (>=7 dias) rinde peor, descanso corto casi no existe
+
+`abridor_descanso_piloto.py` (n=16,591 arranques) mide el ERA real del
+abridor en su arranque de hoy contra sus dias de descanso. Hallazgo
+clave: la rotacion moderna de 5 hombres practicamente elimino el
+descanso corto (<=3 dias: solo 22 arranques en 4 temporadas completas,
+sin señal aprovechable ahi). La señal real esta en el otro extremo:
+**descanso largo (>=7 dias, tipicamente regreso de lesion/IL, receso de
+All-Star o rotacion saltada) rinde peor que el estandar de 4-6 dias**
+(+0.32 ERA, IC[+0.14,+0.51]) -- el "oxido" por inactividad es real y
+medible.
+
+### Paso 2 — Piloto 2: sobrevive contra el target real (leccion de la Ronda 17 aplicada)
+
+`backtest_mlb_descanso_abridor.py` repite la validacion contra CARRERAS
+PERMITIDAS reales del equipo (no el ERA del propio abridor, que podria
+ser un proxy enganoso como en la Ronda 17). Sobrevive: n=15,475
+lado-partido, descanso estandar (4-6d) resid_prom=-0.004, descanso largo
+(>=7d) resid_prom=+0.210, diferencia **+0.213 [+0.090,+0.340]** -- lejos
+de cero, misma magnitud que el piloto 1.
+
+### Paso 3 — Correccion de diseño: la señal es un SALTO, no una rampa lineal
+
+Primer intento de integracion (rampa lineal continua a partir del dia 6)
+dio un ajuste practicamente nulo en el modelo completo -- error de
+diseño, no ausencia de señal: la relacion no es lineal, es un escalon
+(ERA/carreras permitidas planas entre 4-6 dias, saltan recien en 7+).
+Corregido a un ajuste tipo escalon (`+DELTA carreras si dias_descanso>=7,
+0 si no`, `DELTA=+0.213` calibrado en el Paso 2) sobre `defensa_home/away`,
+mismo patron aditivo que la Ronda 17/18.
+
+### Paso 4 — Resultado: Brier mejora con significancia en los 3 mercados, igual patron que la Ronda 19
+
+n=8,647/8,392:
+
+| Mercado | Baseline | + Descanso abridor | vs baseline |
+|---|---|---|---|
+| Run line | 55.49% / 0.2552 | 55.53% / 0.2548 | acc +0.05pp (no sig.) -- brier -0.0004 **[-0.0006,-0.0003]** |
+| Moneyline | 53.28% / 0.2592 | 53.41% / 0.2589 | acc +0.13pp (no sig.) -- brier -0.0003 **[-0.0005,-0.0001]** |
+| Totales | 50.70% / 0.2674 | 50.99% / 0.2666 | acc +0.29pp [-0.01,+0.60] (al borde) -- brier -0.0008 **[-0.0011,-0.0005]** |
+
+El Brier mejora con significancia estadistica en los tres mercados a la
+vez -- tercera vez que pasa esto en 22 rondas (Ronda 19 y esta), siempre
+en Brier, nunca en accuracy lo suficiente para pasar el criterio
+bidireccional. En totales la accuracy queda al borde (limite inferior del
+IC en -0.01, casi tocando cero). Sigue sin ganarle al mercado real
+(`gana_ambas=False` en los tres, como siempre).
+
+### Paso 5 — Decision: mejora de calibracion real y barata, mismo techo que las demas
+
+Señal fisicamente intuitiva (oxido por inactividad), barata de calcular
+(sin descarga nueva), y que sobrevive la validacion contra el target
+real -- pero con el mismo techo que xERA (Ronda 13), clima (Ronda 18),
+humedad (Ronda 21) y plataforma (Ronda 19): mejora la calibracion del
+modelo sin cerrar la brecha contra el mercado. **Nada en produccion.**
+
+**Archivos nuevos**: `abridor_descanso_piloto.py` (piloto 1),
+`backtest_mlb_descanso_abridor.py` (piloto 2 + modelo completo). No hay
+cache nueva -- reusa `data/raw/mlb_boxscores/`.
