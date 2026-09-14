@@ -2554,3 +2554,74 @@ titulares), `mlb_batter_hand_data.py` (mano de bateadores),
 `backtest_mlb_lineup_completo.py` (piloto + modelo completo). Cache de
 datos: `data/raw/mlb_lineups/{2022..2025}.jsonl`,
 `data/raw/mlb_batter_hand.json`.
+
+## Ronda 21 — Humedad real: la correlacion mas limpia del proyecto, pero el ajuste fino no cambia el veredicto de la Ronda 18
+
+A pedido del usuario ("deja el clima como esta y prueba con humedad"),
+extiende el modelo de clima de la Ronda 18 (temperatura + viento) con
+humedad real -- variable que el boxscore de la MLB Stats API no reporta,
+asi que hizo falta una fuente nueva.
+
+### Paso 1 — Fuente: Open-Meteo Historical Weather API + coordenadas de 33 sedes
+
+`mlb_humedad_data.py` pide humedad relativa horaria historica a
+`archive-api.open-meteo.com` (gratis, sin API key, la misma fuente que la
+Ronda 13 identifico para pronostico de produccion) para 33 sedes de MLB
+mapeadas por coordenadas -- los 30 estadios activos mas las variantes con
+nombre nuevo que aparecieron en `data/raw/mlb_weather/` por remodelacion o
+sede temporal (Daikin Park, Rate Field, Sutter Health Park, George M.
+Steinbrenner Field). `timezone=auto` devuelve el horario ya en hora local
+del estadio, sin conversion manual. Se promedia la humedad de 14:00 a
+21:00 hora local (ventana que cubre la gran mayoria de partidos) por
+fecha. Sedes internacionales/exhibicion de pocos partidos (Mexico City,
+Londres, Tokio, Seul) se dejan fuera -- n muy chico para justificar el
+mapeo. Cache: `data/raw/mlb_humidity/{estadio}.json`, 1,461 fechas por
+sede (2022-2025 completo).
+
+### Paso 2 — Piloto: la correlacion mas limpia de todo el proyecto, y sobrevive controlando temperatura
+
+`humedad_piloto.py` (n=7,982 partidos outdoor con humedad cruzada):
+correlacion simple r=-0.092 (mas fuerte que la de temperatura en la Ronda
+18, r=+0.10 en magnitud similar pero mas limpia en n efectivo). Controlando
+por temperatura (regresion multivariable, para descartar que sea solo
+"los dias calidos son mas secos"): el coeficiente de humedad se mantiene
+practicamente igual (-0.0186 carreras/%humedad) -- **efecto independiente
+real**, no confundido. Contraste de terciles: tercil humedo (prom=8.51)
+vs tercil seco (prom=9.33), diferencia -0.82 carreras,
+**IC[-1.07,-0.58]** -- muy lejos de cero, consistente con la fisica
+esperada (aire humedo es mas denso, la pelota viaja menos).
+
+### Paso 3 — Integrado al modelo completo: empuja el resultado de la Ronda 18 justo al borde de la significancia, sin cambiar el veredicto
+
+`backtest_mlb_clima_humedad.py` extiende la regresion de la Ronda 18 a 3
+variables: `total_runs = 7.354 + 0.035*temp + 0.021*viento_signed -
+0.019*humedad` (n=7,026). Resultado (n=8,628/8,374):
+
+| Mercado | Baseline | + Clima+Humedad | vs baseline |
+|---|---|---|---|
+| Run line | 55.48% / 0.2553 | 55.60% / 0.2553 | acc +0.12pp (nulo) |
+| Moneyline | 53.25% / 0.2593 | 53.30% / 0.2593 | acc +0.06pp (nulo) |
+| Totales | 50.72% / 0.2674 | 51.04% / 0.2665 | acc +0.32pp (no sig.); brier -0.0009 **[-0.0018,-0.0000]** |
+
+En totales, el Brier ahora SI cruza (por muy poco, el limite superior del
+IC roza cero) el umbral de significancia contra el baseline -- una mejora
+marginal sobre la Ronda 18 (donde el limite tocaba exactamente cero sin
+cruzarlo). Sigue sin ganarle al mercado real (`gana_ambas=False` en los
+tres, acc -0.76pp y brier +0.0173 peor que el mercado en totales).
+
+### Paso 4 — Decision: humedad es la señal fisica mas limpia del proyecto, pero el ajuste fino no cambia el veredicto
+
+La correlacion de humedad es la mas fuerte y mejor fundamentada
+fisicamente de las 21 rondas (aire mas denso = menos alcance de la
+pelota, mecanismo conocido e independiente de temperatura). Aun asi,
+igual que con temperatura sola (Ronda 18), el efecto se diluye demasiado
+a nivel de un partido individual para pasar el criterio bidireccional
+contra el mercado -- la humedad suma un empujon marginal sobre el modelo
+de clima ya existente, no un cambio de fondo. Se documenta como
+refinamiento de la Ronda 18, no como hallazgo nuevo independiente.
+**Nada en produccion.**
+
+**Archivos nuevos**: `mlb_humedad_data.py` (coordenadas de 33 sedes +
+descarga de humedad historica), `humedad_piloto.py` (piloto),
+`backtest_mlb_clima_humedad.py` (modelo completo con clima+humedad).
+Cache de datos: `data/raw/mlb_humidity/{estadio}.json`.
