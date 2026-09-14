@@ -2412,3 +2412,75 @@ lineal continuo.
 `backtest_mlb_clima.py` (modelo completo). Cache de datos:
 `data/raw/mlb_weather/{2022..2025}.jsonl`. Queda pendiente la ultima
 linea de la Ronda 13: alineacion real.
+
+## Ronda 19 — Alineacion real (version acotada): mejora de calibracion consistente, pero no pasa el criterio
+
+Ultima de las 3 lineas pendientes de la Ronda 13. En vez de la alineacion
+completa de bateadores (requeriria re-descargar cada boxscore para
+`battingOrder` + handedness de cada bateador, disponible recien 1-3 horas
+antes del partido en produccion -- mucho mas pesado), se prueba primero
+el proxy mas barato y bien establecido en sabermetria: **split ofensivo
+de EQUIPO segun la mano del abridor rival** (zurdo/derecho).
+
+### Paso 1 — Fuente: mano de cada abridor, cacheable para siempre
+
+`mlb_pitcher_hand_data.py` cruza los `home_starter_id`/`away_starter_id`
+ya identificados (Ronda 11/13) contra `/api/v1/people?personIds=...`
+(gratis, sin API key, admite muchos IDs por llamada). 730 abridores
+unicos en 2022-2025, mano cacheada de una sola vez (no cambia nunca) en
+`data/raw/mlb_pitcher_hand.json`.
+
+### Paso 2 — Diseño: reemplaza el ataque generico por el ataque especifico contra esa mano
+
+`backtest_mlb_alineacion.py` reemplaza `ataque_home_base` (promedio
+rolling de carreras anotadas sin distinguir la mano del abridor rival)
+por `ataque_home_split` -- promedio rolling de carreras anotadas
+ESPECIFICAMENTE contra abridores de la misma mano que el abridor de hoy
+(ventana de 25 partidos, minimo 8 para confiar -- las ventanas contra
+zurdos tardan mas en calentar, solo ~30% de los abridores son zurdos),
+normalizado por el promedio de liga contra esa mano especifica (no el
+promedio general, para no mezclar escalas). `defensa_home/away` queda
+sin cambios.
+
+### Paso 3 — Resultado: el Brier mejora con significancia en los TRES mercados a la vez, algo que no habia pasado en 18 rondas
+
+n=8,335 (run line/moneyline) / 8,095 (totales), de 8,657 partidos limpios
+(293 quedaron afuera por split aun no calentado, 19 sin boxscore):
+
+| Mercado | Baseline | + Split plataforma | vs baseline |
+|---|---|---|---|
+| Run line | 55.63% / 0.2550 | 56.03% / 0.2525 | acc +0.40pp [-0.44,+1.24] (no sig.) -- brier -0.0025 **[-0.0041,-0.0009]** |
+| Moneyline | 53.17% / 0.2595 | 53.51% / 0.2579 | acc +0.34pp [-0.50,+1.20] (no sig.) -- brier -0.0016 **[-0.0032,-0.0000]** |
+| Totales | 50.55% / 0.2679 | 50.88% / 0.2654 | acc +0.33pp [-0.58,+1.25] (no sig.) -- brier -0.0025 **[-0.0042,-0.0007]** |
+
+**El Brier mejora con significancia estadistica en los tres mercados a la
+vez** -- primera vez en 19 rondas que una variable logra eso de forma
+consistente en todos los mercados (xERA en la Ronda 13 y clima en la
+Ronda 18 solo se acercaron en uno). La accuracy mejora en el punto
+estimado en los tres pero ningun intervalo excluye cero, asi que no pasa
+el criterio bidireccional oficial (`gana_ambas=False` vs baseline y vs
+mercado en los tres, como siempre).
+
+### Paso 4 — Decision: mejora de calibracion real, documentada sin escalar
+
+A diferencia de la fatiga de bullpen (Ronda 17, señal que desaparecia al
+validar contra el target correcto), esta señal es consistente y
+sobrevive: el modelo se vuelve mejor calibrado (probabilidades mas
+realistas) sin necesariamente voltear mas apuestas ganadoras. Es la
+mejora de calibracion mas solida y pareja de todo el proyecto. A pedido
+del usuario, se documenta tal como quedo (proxy de equipo, no escalado a
+bateador-por-bateador) en vez de invertir en la alineacion completa --
+queda como candidato natural si en el futuro se quiere retomar esta
+linea con mas profundidad (split por bateador especifico, no solo
+promedio de equipo). **Nada en produccion.**
+
+Con esto se cierran las 3 lineas pendientes que identifico la Ronda 13
+(Statcast ya cerrado en Rondas 13-16, fatiga de bullpen en la Ronda 17,
+clima en la Ronda 18, alineacion aca) -- 19 rondas de investigacion sobre
+MLB, ninguna variable ni combinacion le gana al mercado real, y la
+mejora de calibracion mas consistente encontrada (esta ronda) tampoco
+alcanza el criterio bidireccional completo.
+
+**Archivos nuevos**: `mlb_pitcher_hand_data.py` (descarga y cache de
+mano de abridores), `backtest_mlb_alineacion.py` (modelo completo). Cache
+de datos: `data/raw/mlb_pitcher_hand.json`.
