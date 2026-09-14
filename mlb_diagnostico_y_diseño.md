@@ -2693,3 +2693,58 @@ modelo sin cerrar la brecha contra el mercado. **Nada en produccion.**
 **Archivos nuevos**: `abridor_descanso_piloto.py` (piloto 1),
 `backtest_mlb_descanso_abridor.py` (piloto 2 + modelo completo). No hay
 cache nueva -- reusa `data/raw/mlb_boxscores/`.
+
+## Ronda 23 — Combinar split de plataforma (Ronda 19) + descanso de abridor (Ronda 22): la mejor calibracion del proyecto, pero la accuracy sigue sin moverse
+
+Las dos unicas variables que hasta ahora mejoraron el Brier con
+significancia en los 3 mercados a la vez (Rondas 19 y 22) se combinan en
+un solo modelo, con el mismo ablation de 4 variantes sobre una unica
+muestra exacta (la de la Ronda 19, la mas restrictiva) que uso la Ronda
+16.
+
+### Diseño
+
+`backtest_mlb_split_descanso.py`: `ataque_home/away` usa el split de
+plataforma (Ronda 19, sin cambios) y se le suma el ajuste aditivo de
+descanso (Ronda 22, `DELTA=+0.2133` reusado sin recalibrar -- es la misma
+constante fisica) sobre `defensa_home/away`. Las dos variables operan en
+partes distintas de la formula (ataque vs defensa) asi que conviven sin
+conflicto, igual razonamiento que la Ronda 12.
+
+### Resultado: el Brier de la combinacion es mejor que cada pieza por separado, en los 3 mercados
+
+n=8,335/8,095 (misma muestra que la Ronda 19):
+
+| Mercado | Baseline | Split solo | Descanso solo | Split+Descanso |
+|---|---|---|---|---|
+| Run line | 55.63% / 0.2550 | 56.03% / 0.2525 | 55.68% / 0.2546 | **56.04% / 0.2521** |
+| Moneyline | 53.17% / 0.2595 | 53.51% / 0.2579 | 53.33% / 0.2592 | **53.57% / 0.2576** |
+| Totales | 50.55% / 0.2679 | 50.88% / 0.2654 | 50.85% / 0.2671 | **50.86% / 0.2648** |
+
+Brier de la combinacion vs baseline (el mejor del proyecto hasta ahora):
+run line -0.0029 [-0.0044,-0.0013], moneyline -0.0019 [-0.0035,-0.0003],
+totales -0.0031 [-0.0048,-0.0014] -- los tres significativos y mas
+fuertes que cualquiera de las dos piezas solas. Comparacion directa
+combo-vs-split y combo-vs-descanso confirma que la combinacion mejora
+sobre CADA pieza individual con significancia en Brier en la mayoria de
+los casos (unica excepcion: combo vs descanso en moneyline, borderline
+con el limite superior del IC tocando cero) -- **las dos variables
+capturan informacion genuinamente distinta, no redundante, por eso se
+suman en vez de pisarse** (a diferencia de la Ronda 16, donde combinar
+piezas ya probadas no sumaba nada nuevo).
+
+**La accuracy sigue sin moverse con significancia en ningun mercado**
+(todos los IC cruzan cero vs baseline), y contra el mercado real sigue
+perdiendo por 2.6-5pp en los tres (`gana_ambas=False` siempre). Sumar dos
+mejoras de calibracion reales sigue sin traducirse en acertar mas
+ganadores.
+
+### Decision
+
+Confirma con evidencia directa que estas dos variables son
+complementarias -- vale la pena mantenerlas juntas si en el futuro se
+retoma esta linea -- pero el techo sigue siendo el mismo: mejoran
+calibracion, no la capacidad de vencer al mercado. **Nada en produccion.**
+
+**Archivo nuevo**: `backtest_mlb_split_descanso.py` (ablation de 4
+variantes). No hay cache nueva -- reusa datos de las Rondas 19 y 22.
