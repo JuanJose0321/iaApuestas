@@ -2748,3 +2748,83 @@ calibracion, no la capacidad de vencer al mercado. **Nada en produccion.**
 
 **Archivo nuevo**: `backtest_mlb_split_descanso.py` (ablation de 4
 variantes). No hay cache nueva -- reusa datos de las Rondas 19 y 22.
+
+## Ronda 24 — Bateador vs abridor especifico (BvP): la correlacion mas fuerte del piloto no sobrevivio la escala completa
+
+A pedido del usuario, prueba el historial especifico de cada bateador
+titular contra el abridor de HOY (no solo su mano, como la Ronda 19/20 --
+la identidad completa del pitcher, "Fulano esta 3-de-10 de por vida
+contra este abridor"). Esta ronda termina siendo la leccion metodologica
+mas importante del proyecto: una señal que parecia solida en un piloto
+chico, con control de confusion incluido, no replico al escalar.
+
+### Paso 1 — Fuente: `vsPlayer` de la MLB Stats API, sin reconstruir play-by-play
+
+Confirmado con una llamada real: `/api/v1/people/{batterId}/stats?
+stats=vsPlayer&opposingPlayerId={pitcherId}&group=hitting` devuelve el
+desglose COMPLETO por temporada de cada enfrentamiento historico --
+permite reconstruir el historial SIN lookahead (filtrando solo
+temporadas anteriores a la evaluada, mismo criterio que el xERA de la
+Ronda 13) sin necesitar procesar play-by-play crudo. 106,538 pares
+bateador-abridor unicos en los lineups reales de 2022-2025 (Ronda 20).
+
+### Paso 2 — Piloto (n=83-140): la correlacion mas fuerte del proyecto, y sobrevive un control de confusion serio
+
+`bvp_piloto.py` sobre una muestra de 400 partidos de 2023: r=+0.28 a
++0.33 segun la corrida (dos corridas distintas por fallas intermitentes
+de red, ambas fuertes), tercil alto vs bajo +2.00 carreras,
+IC[+0.70,+3.33]. `bvp_control_confusion.py` verifico que NO fuera solo
+"este equipo batea bien en general": el OPS_bvp casi no correlaciona con
+la calidad ofensiva general del equipo (r=-0.17) y, controlando por esa
+calidad en una regresion multivariable, el coeficiente de OPS_bvp
+seguia siendo fuerte: +6.52, IC[+3.29,+9.68]. Con esta evidencia se
+decidio escalar a la descarga completa.
+
+### Paso 3 — Descarga completa: 106,538 pares, ~3.5 horas
+
+`mlb_bvp_data.py` descarga los 106,538 pares unicos (1,022 bateadores),
+cache resumible por bateador. 0 fallos, ~12.5s/bateador,
+completada en ~3.47 horas.
+
+### Paso 4 — El modelo completo (n=2,237): la señal se desvanece casi por completo
+
+`backtest_mlb_bvp.py` repite exactamente el mismo diseño del piloto
+(OPS_bvp promedio de los 9 titulares contra el abridor rival, minimo 5
+de 9 con >=5 PA de historial, sin lookahead) pero sobre TODO el dataset
+2022-2025 en vez de una muestra de 400 partidos:
+
+- Solo 2,237 de 17,256 lados de partido posibles (13%) tuvieron
+  historial suficiente -- la escasez real de enfrentamientos
+  bateador-pitcher especificos limita mucho la cobertura.
+- **Correlacion: r=+0.0219** (vs +0.28/+0.33 en el piloto) --
+  practicamente nula.
+- Contraste de terciles: +0.1457 carreras, **IC[-0.1821,+0.4695]** --
+  cruza cero ampliamente (vs IC[+0.70,+3.33] del piloto).
+- Modelo completo integrado (n=8,628/8,374): accuracy y Brier no se
+  mueven en ningun mercado -- todos los deltas practicamente cero
+  (ej. run line acc +0.06pp, brier -0.0000; los otros dos mercados
+  similares o directamente negativos).
+
+### Paso 5 — Decision y leccion metodologica
+
+La señal del piloto no replico -- ni siquiera de forma parcial o
+debilitada, se desvanecio casi por completo. **Esto es mas importante
+que un resultado negativo mas: demuestra que ni el bootstrap ni el
+control de confusion protegen contra un piloto que fue, por azar, una
+muestra afortunada.** Ambos chequeos operan DENTRO de la misma muestra
+chica (400 partidos de una sola temporada) -- si esa muestra en si misma
+no es representativa, cualquier analisis estadistico hecho sobre ella
+hereda el sesgo, por mas riguroso que sea el chequeo. La unica proteccion
+real fue escalar a un n mucho mas grande antes de confiar en el
+resultado -- exactamente la disciplina que este proyecto viene aplicando
+desde la Ronda 13, y que aca demostro su valor de la forma mas concreta
+posible: sin la escalada, este hallazgo se hubiera documentado
+incorrectamente como una señal real. **Nada en produccion.**
+
+**Archivos nuevos**: `bvp_piloto.py` (piloto sobre muestra chica),
+`bvp_control_confusion.py` (control de confusion), `mlb_bvp_data.py`
+(descarga completa + funcion `ops_previo` sin lookahead),
+`backtest_mlb_bvp.py` (modelo completo), `bvp_hoy.py` (reporte
+exploratorio en vivo, no validado, usado para los partidos del
+2026-09-14). Cache de datos: `data/raw/mlb_bvp/{batter_id}.json`
+(1,022 archivos), `data/raw/bvp_piloto_crudo.json` (cache del piloto).
