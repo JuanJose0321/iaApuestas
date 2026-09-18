@@ -336,8 +336,10 @@ def _elegir_libro(recs: list[dict]) -> tuple[str | None, dict | None, dict | Non
     if libro_elegido is None:
         return None, None, None
     del_libro = [x for x in recs if x["sportsbook"] == libro_elegido]
-    home_rec = next((x for x in del_libro if x["team_side"] == "home"), None)
-    away_rec = next((x for x in del_libro if x["team_side"] == "away"), None)
+    # algunos registros (visto en tenis ATP) no traen "team_side" -- cae a
+    # "selection_type", que trae el mismo valor "home"/"away" cuando existe
+    home_rec = next((x for x in del_libro if x.get("team_side", x.get("selection_type")) == "home"), None)
+    away_rec = next((x for x in del_libro if x.get("team_side", x.get("selection_type")) == "away"), None)
     return libro_elegido, home_rec, away_rec
 
 
