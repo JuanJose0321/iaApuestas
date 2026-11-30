@@ -1134,6 +1134,7 @@
     "Sebastian Quiros",
     "Sekou Bangoura",
     "Seong Chan Hong",
+    "Seongchan Hong",
     "Sergey Fomin",
     "Sergiy Stakhovsky",
     "Shahin Khaledan",
@@ -2569,9 +2570,9 @@
   ],
   "_meta": {
     "total_generos": 2,
-    "masculino_count": 1320,
+    "masculino_count": 1321,
     "femenino_count": 1244,
-    "generado": "derivado automáticamente de tennis_elo_ratings.json (2026-11-23T14:15:47.095199+00:00)",
+    "generado": "derivado automáticamente de tennis_elo_ratings.json (2026-11-30T15:04:22.918022+00:00)",
     "nota": "Ya no se mantiene a mano — se regenera en cada recalibración de Elo (ver calibrate_tennis_elo.py, PASO 6)."
   }
 }
