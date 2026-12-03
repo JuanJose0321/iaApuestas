@@ -11,7 +11,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from config import RAW_DATA_DIR, LIGAS, TEMPORADAS
 
 
-BASE_URL = "https://www.football-data.co.uk/mmz4281/"
+BASE_URL = "https://football-data.co.uk/mmz4281/"  # desde 2026-12 el sitio redirige www -> sin www (302)
 
 
 def descargar_temporada(liga: str, temporada: str) -> Path | None:
