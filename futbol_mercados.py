@@ -73,7 +73,28 @@ LIGAS_ESPN = {
             "fuentes": ["ita.coppa_italia", "ita.1", "ita.2"], "inicio_temporada": "2026-07-01", "tabla": False},
     "KNVB": {"nombre": "Copa de Holanda", "sharp": "netherlands_-_knvb_beker", "fuentes": ["ned.cup", "ned.1"],
              "inicio_temporada": "2026-07-01", "tabla": False},
+    # 2026-12-03 (pedido del usuario): más ligas con partidos fuera de las 5 grandes
+    "ERE": {"nombre": "Eredivisie", "sharp": "netherlands_-_eredivisie", "fuentes": ["ned.1"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    "CHA": {"nombre": "Championship", "sharp": "england_-_championship", "fuentes": ["eng.2"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    "POR": {"nombre": "Liga Portugal", "sharp": "portugal_-_primeira_liga", "fuentes": ["por.1"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    "TUR": {"nombre": "Superliga de Turquía", "sharp": "turkey_-_super_lig", "fuentes": ["tur.1"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    "RUS": {"nombre": "Premier de Rusia", "sharp": "russia_-_premier_league", "fuentes": ["rus.1"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    # Japón pasó a temporada otoño-primavera: la 2026/27 empezó en agosto de 2026
+    "JPN": {"nombre": "Liga de Japón (J1)", "sharp": "japan_-_j1_league", "fuentes": ["jpn.1"],
+            "inicio_temporada": "2026-07-01", "tabla": True},
+    # FA Cup: entran equipos hasta de 5a división; se juega en fin de semana (no martes-jueves)
+    "FAC": {"nombre": "FA Cup", "sharp": "england_-_fa_cup",
+            "fuentes": ["eng.fa", "eng.1", "eng.2", "eng.3", "eng.4", "eng.5"],
+            "inicio_temporada": "2026-07-01", "tabla": False, "dias": tuple(range(7))},
 }
+# copas cuyo calendario ESPN no trae fechas sueltas y no se juegan martes-jueves
+COPAS = ("CDR", "CIT", "KNVB", "FAC")
+DIAS_FUENTE = {cfg["fuentes"][0]: cfg["dias"] for cfg in LIGAS_ESPN.values() if "dias" in cfg}
 ESPN_DESDE = "2025-07-01"
 ESPN_TEMPORADAS = [2025, 2026]        # años en que empieza cada temporada que se baja
 DIAS_COPA = (1, 2, 3)                 # si ESPN no da calendario (copas): martes, miércoles y jueves
@@ -106,7 +127,7 @@ MX_ALIAS = {
     "Cruz Azul": "Cruz Azul", "Juarez": "FC Juárez", "FC Juarez": "FC Juárez", "FC Juárez": "FC Juárez",
 }
 
-# Champions: nombre en SharpAPI -> nombre en ESPN (lo demás se busca por parecido)
+# Competiciones ESPN (Champions, Eredivisie, FA Cup...): nombre en SharpAPI -> nombre en ESPN (lo demás se busca por parecido)
 UCL_ALIAS = {
     "Paris St-Germain": "Paris Saint-Germain", "Paris Saint Germain": "Paris Saint-Germain", "PSG": "Paris Saint-Germain",
     "Bayern Munchen": "Bayern Munich", "Bayern München": "Bayern Munich", "FC Bayern Munich": "Bayern Munich",
@@ -116,6 +137,7 @@ UCL_ALIAS = {
     "Stuttgart": "VfB Stuttgart", "Viking": "Viking FK", "Feyenoord": "Feyenoord Rotterdam",
     "Bodo Glimt": "Bodo/Glimt", "Bodø/Glimt": "Bodo/Glimt", "Roma": "AS Roma",
     "Man City": "Manchester City", "Man United": "Manchester United", "Sabah": "Sabah FK",
+    "MK Dons": "Milton Keynes Dons", "Sporting Lisbon": "Sporting CP",
 }
 
 P_MIN_PROBABLE = 0.60    # probabilidad (casa) mínima para "lo más probable"
@@ -221,7 +243,7 @@ def actualizar_espn(fuente: str) -> dict:
     if not con_calendario:
         f = desde
         while f <= hoy:
-            if f.weekday() in DIAS_COPA:
+            if f.weekday() in DIAS_FUENTE.get(fuente, DIAS_COPA):
                 fechas.add(f)
             f += dt.timedelta(days=1)
     nuevas = 0
@@ -488,7 +510,8 @@ _JUEGOS: dict[str, dict] = {}   # liga -> {equipo: partidos en el historial}, pa
 
 
 def corto(liga, nombre):
-    m = {"MX": MX_ALIAS, "UCL": UCL_ALIAS}.get(liga) or flt.NOMBRE_A_CORTO.get(liga, {})
+    # los nombres ESPN son los mismos en todas sus competiciones: UCL_ALIAS sirve para todas (menos Liga MX)
+    m = MX_ALIAS if liga == "MX" else UCL_ALIAS if liga in LIGAS_ESPN else flt.NOMBRE_A_CORTO.get(liga, {})
     if nombre in m:
         return m[nombre]
     if liga not in _CORTOS:
@@ -924,10 +947,10 @@ def por_que(r, o) -> str:
         if r["liga"] == "UCL":
             partes.append("Ojo: en Champions cada equipo juega pocos partidos y enfrenta rivales de otras ligas; "
                           "los promedios de corners salen de muestras chicas.")
-        if r["liga"] in ("CDR", "CIT", "KNVB"):
+        if r["liga"] in COPAS:
             partes.append("Ojo: en copa los equipos grandes suelen rotar titulares y los promedios mezclan liga y "
                           "copa.")
-    if r["liga"] in ("CDR", "CIT", "KNVB") and c in ("1", "1X", "2", "X2"):
+    if r["liga"] in COPAS and c in ("1", "1X", "2", "X2"):
         partes.append("En copa el grande suele meter suplentes; la casa ya lo toma en cuenta en el momio.")
     return " ".join(partes)
 
