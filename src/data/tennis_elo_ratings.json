@@ -19416,14 +19416,14 @@
       "genero": "M"
     },
     "Martin Landaluce": {
-      "elo": 1492.5,
-      "games": 42,
+      "elo": 1537.5,
+      "games": 47,
       "forma": {
-        "ganados": 3,
-        "perdidos": 7,
-        "porcentaje": 30.0
+        "ganados": 6,
+        "perdidos": 4,
+        "porcentaje": 60.0
       },
-      "ultima_fecha": "2026-10-27",
+      "ultima_fecha": "2026-12-13",
       "genero": "M"
     },
     "Luca Van Assche": {
@@ -21321,14 +21321,14 @@
       "genero": "M"
     },
     "Darwin Blanch": {
-      "elo": 1469.6,
-      "games": 10,
+      "elo": 1483.0,
+      "games": 15,
       "forma": {
-        "ganados": 2,
-        "perdidos": 8,
-        "porcentaje": 20.0
+        "ganados": 4,
+        "perdidos": 6,
+        "porcentaje": 40.0
       },
-      "ultima_fecha": "2026-09-01",
+      "ultima_fecha": "2026-12-13",
       "genero": "M"
     },
     "Martin Damm": {
@@ -21514,14 +21514,14 @@
       "genero": "M"
     },
     "Joel Schwaerzler": {
-      "elo": 1466.2,
-      "games": 6,
+      "elo": 1456.7,
+      "games": 9,
       "forma": {
-        "ganados": 0,
-        "perdidos": 6,
-        "porcentaje": 0.0
+        "ganados": 1,
+        "perdidos": 8,
+        "porcentaje": 11.1
       },
-      "ultima_fecha": "2026-11-26",
+      "ultima_fecha": "2026-12-11",
       "genero": "M"
     },
     "Luka Mikrut": {
@@ -21998,25 +21998,25 @@
       "genero": "M"
     },
     "Federico Cina": {
-      "elo": 1444.3,
-      "games": 18,
+      "elo": 1417.7,
+      "games": 21,
       "forma": {
-        "ganados": 2,
-        "perdidos": 8,
-        "porcentaje": 20.0
+        "ganados": 1,
+        "perdidos": 9,
+        "porcentaje": 10.0
       },
-      "ultima_fecha": "2026-10-19",
+      "ultima_fecha": "2026-12-11",
       "genero": "M"
     },
     "Rei Sakamoto": {
-      "elo": 1510.5,
-      "games": 14,
+      "elo": 1508.9,
+      "games": 18,
       "forma": {
         "ganados": 5,
         "perdidos": 5,
         "porcentaje": 50.0
       },
-      "ultima_fecha": "2026-10-20",
+      "ultima_fecha": "2026-12-12",
       "genero": "M"
     },
     "Tyra Caterina Grant": {
@@ -22836,14 +22836,14 @@
       "genero": "F"
     },
     "Moise Kouame": {
-      "elo": 1505.9,
-      "games": 13,
+      "elo": 1497.6,
+      "games": 16,
       "forma": {
-        "ganados": 3,
-        "perdidos": 7,
-        "porcentaje": 30.0
+        "ganados": 2,
+        "perdidos": 8,
+        "porcentaje": 20.0
       },
-      "ultima_fecha": "2026-11-03",
+      "ultima_fecha": "2026-12-11",
       "genero": "M"
     },
     "Joao Lucas Reis Da Silva": {
@@ -23894,13 +23894,35 @@
       "games": 1,
       "ultima_fecha": "2026-11-25",
       "genero": "M"
+    },
+    "Pierluigi Basile": {
+      "elo": 1471.2,
+      "games": 3,
+      "forma": {
+        "ganados": 0,
+        "perdidos": 3,
+        "porcentaje": 0.0
+      },
+      "ultima_fecha": "2026-12-11",
+      "genero": "M"
+    },
+    "Jan Kumstat": {
+      "elo": 1516.4,
+      "games": 4,
+      "forma": {
+        "ganados": 3,
+        "perdidos": 1,
+        "porcentaje": 75.0
+      },
+      "ultima_fecha": "2026-12-12",
+      "genero": "M"
     }
   },
   "_meta": {
-    "fecha": "2026-11-30T15:04:22.705407+00:00",
-    "total_jugadores": 2565,
-    "matches_procesados": 64033,
-    "rango_fechas": "2015-01-04 a 2026-11-29",
+    "fecha": "2026-12-14T20:36:11.607683+00:00",
+    "total_jugadores": 2567,
+    "matches_procesados": 64048,
+    "rango_fechas": "2015-01-04 a 2026-12-13",
     "metodo": "Elo dinámico con K-factor adaptativo + forma real (últimos 10 partidos, mínimo 3)",
     "fuente": "LuckyLoser91/TennisCourtLog (mirror activo del formato Jeff Sackmann; JeffSackmann/tennis_atp y tennis_wta ya no existen en GitHub — ver src/providers/tennis_data_loader.py)"
   }

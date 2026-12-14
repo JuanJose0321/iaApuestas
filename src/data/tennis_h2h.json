@@ -156795,11 +156795,67 @@
     "Arthur Fery|||Carlos Alcaraz": {
       "Arthur Fery": 0,
       "Carlos Alcaraz": 1
+    },
+    "Moise Kouame|||Pierluigi Basile": {
+      "Moise Kouame": 1,
+      "Pierluigi Basile": 0
+    },
+    "Jan Kumstat|||Rei Sakamoto": {
+      "Jan Kumstat": 1,
+      "Rei Sakamoto": 0
+    },
+    "Darwin Blanch|||Federico Cina": {
+      "Darwin Blanch": 1,
+      "Federico Cina": 0
+    },
+    "Joel Schwaerzler|||Martin Landaluce": {
+      "Joel Schwaerzler": 0,
+      "Martin Landaluce": 1
+    },
+    "Pierluigi Basile|||Rei Sakamoto": {
+      "Pierluigi Basile": 0,
+      "Rei Sakamoto": 1
+    },
+    "Jan Kumstat|||Moise Kouame": {
+      "Jan Kumstat": 1,
+      "Moise Kouame": 0
+    },
+    "Federico Cina|||Joel Schwaerzler": {
+      "Federico Cina": 0,
+      "Joel Schwaerzler": 1
+    },
+    "Darwin Blanch|||Martin Landaluce": {
+      "Darwin Blanch": 0,
+      "Martin Landaluce": 2
+    },
+    "Jan Kumstat|||Pierluigi Basile": {
+      "Jan Kumstat": 1,
+      "Pierluigi Basile": 0
+    },
+    "Moise Kouame|||Rei Sakamoto": {
+      "Moise Kouame": 0,
+      "Rei Sakamoto": 1
+    },
+    "Federico Cina|||Martin Landaluce": {
+      "Federico Cina": 0,
+      "Martin Landaluce": 1
+    },
+    "Darwin Blanch|||Joel Schwaerzler": {
+      "Darwin Blanch": 1,
+      "Joel Schwaerzler": 0
+    },
+    "Martin Landaluce|||Rei Sakamoto": {
+      "Martin Landaluce": 1,
+      "Rei Sakamoto": 0
+    },
+    "Darwin Blanch|||Jan Kumstat": {
+      "Darwin Blanch": 1,
+      "Jan Kumstat": 0
     }
   },
   "_meta": {
-    "fecha": "2026-11-30T15:04:22.722300+00:00",
-    "total_pares": 39199,
+    "fecha": "2026-12-14T20:36:11.634367+00:00",
+    "total_pares": 39213,
     "metodo": "Enfrentamientos directos acumulados de todo el histórico real procesado (mismo rango que tennis_elo_ratings.json)."
   }
 }

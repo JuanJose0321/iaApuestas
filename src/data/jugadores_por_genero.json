@@ -582,6 +582,7 @@
     "James Watt",
     "Jan Choinski",
     "Jan Hernych",
+    "Jan Kumstat",
     "Jan Lennard Struff",
     "Jan Mertl",
     "Jan Satral",
@@ -1029,6 +1030,7 @@
     "Philipp Kohlschreiber",
     "Photos Photiades",
     "Phuong Van Nguyen",
+    "Pierluigi Basile",
     "Pierre Hugues Herbert",
     "Pijus Vaitiekunas",
     "Prajnesh Gunneswaran",
@@ -2570,9 +2572,9 @@
   ],
   "_meta": {
     "total_generos": 2,
-    "masculino_count": 1321,
+    "masculino_count": 1323,
     "femenino_count": 1244,
-    "generado": "derivado automáticamente de tennis_elo_ratings.json (2026-11-30T15:04:22.918022+00:00)",
+    "generado": "derivado automáticamente de tennis_elo_ratings.json (2026-12-14T20:36:11.832569+00:00)",
     "nota": "Ya no se mantiene a mano — se regenera en cada recalibración de Elo (ver calibrate_tennis_elo.py, PASO 6)."
   }
 }
