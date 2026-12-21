@@ -155028,6 +155028,10 @@
       "Leylah Fernandez": 1,
       "Maja Chwalinska": 0
     },
+    "Talia Gibson|||Tatiana Prozorova": {
+      "Talia Gibson": 1,
+      "Tatiana Prozorova": 0
+    },
     "Kaitlin Quevedo|||Nadia Podoroska": {
       "Kaitlin Quevedo": 1,
       "Nadia Podoroska": 0
@@ -156854,8 +156858,8 @@
     }
   },
   "_meta": {
-    "fecha": "2026-12-14T20:36:11.634367+00:00",
-    "total_pares": 39213,
+    "fecha": "2026-12-21T11:38:39.670032+00:00",
+    "total_pares": 39214,
     "metodo": "Enfrentamientos directos acumulados de todo el histórico real procesado (mismo rango que tennis_elo_ratings.json)."
   }
 }

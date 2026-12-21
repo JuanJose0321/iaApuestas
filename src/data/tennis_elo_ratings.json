@@ -6060,7 +6060,7 @@
       "genero": "F"
     },
     "Aliaksandra Sasnovich": {
-      "elo": 1581.5,
+      "elo": 1582.0,
       "games": 358,
       "forma": {
         "ganados": 5,
@@ -6363,7 +6363,7 @@
       "genero": "F"
     },
     "Daria Kasatkina": {
-      "elo": 1533.6,
+      "elo": 1533.8,
       "games": 568,
       "forma": {
         "ganados": 1,
@@ -10114,7 +10114,7 @@
       "genero": "F"
     },
     "Elise Mertens": {
-      "elo": 1735.4,
+      "elo": 1735.5,
       "games": 554,
       "forma": {
         "ganados": 5,
@@ -12655,7 +12655,7 @@
       "genero": "M"
     },
     "Claire Liu": {
-      "elo": 1570.0,
+      "elo": 1569.8,
       "games": 118,
       "forma": {
         "ganados": 7,
@@ -14473,7 +14473,7 @@
       "genero": "F"
     },
     "Leylah Fernandez": {
-      "elo": 1750.3,
+      "elo": 1750.5,
       "games": 313,
       "forma": {
         "ganados": 8,
@@ -14613,7 +14613,7 @@
       "genero": "F"
     },
     "Clara Burel": {
-      "elo": 1532.0,
+      "elo": 1532.2,
       "games": 120,
       "forma": {
         "ganados": 4,
@@ -14838,7 +14838,7 @@
       "genero": "F"
     },
     "Adrienn Nagy": {
-      "elo": 1503.5,
+      "elo": 1503.6,
       "games": 2,
       "ultima_fecha": "2026-11-22",
       "genero": "F"
@@ -15945,7 +15945,7 @@
       "genero": "F"
     },
     "Sinja Kraus": {
-      "elo": 1467.3,
+      "elo": 1467.5,
       "games": 42,
       "forma": {
         "ganados": 5,
@@ -17349,7 +17349,7 @@
       "genero": "M"
     },
     "Alexandra Eala": {
-      "elo": 1724.9,
+      "elo": 1725.1,
       "games": 108,
       "forma": {
         "ganados": 7,
@@ -17434,7 +17434,7 @@
       "genero": "M"
     },
     "Ashlyn Krueger": {
-      "elo": 1649.3,
+      "elo": 1649.4,
       "games": 138,
       "forma": {
         "ganados": 7,
@@ -19510,8 +19510,8 @@
       "genero": "M"
     },
     "Talia Gibson": {
-      "elo": 1575.7,
-      "games": 54,
+      "elo": 1582.3,
+      "games": 55,
       "forma": {
         "ganados": 5,
         "perdidos": 5,
@@ -20364,8 +20364,8 @@
       "genero": "F"
     },
     "Tatiana Prozorova": {
-      "elo": 1494.6,
-      "games": 16,
+      "elo": 1486.2,
+      "games": 17,
       "forma": {
         "ganados": 4,
         "perdidos": 6,
@@ -22775,7 +22775,7 @@
       "genero": "F"
     },
     "Oleksandra Oliynykova": {
-      "elo": 1533.9,
+      "elo": 1534.1,
       "games": 38,
       "forma": {
         "ganados": 3,
@@ -23919,9 +23919,9 @@
     }
   },
   "_meta": {
-    "fecha": "2026-12-14T20:36:11.607683+00:00",
+    "fecha": "2026-12-21T11:38:39.650418+00:00",
     "total_jugadores": 2567,
-    "matches_procesados": 64048,
+    "matches_procesados": 64049,
     "rango_fechas": "2015-01-04 a 2026-12-13",
     "metodo": "Elo dinámico con K-factor adaptativo + forma real (últimos 10 partidos, mínimo 3)",
     "fuente": "LuckyLoser91/TennisCourtLog (mirror activo del formato Jeff Sackmann; JeffSackmann/tennis_atp y tennis_wta ya no existen en GitHub — ver src/providers/tennis_data_loader.py)"
